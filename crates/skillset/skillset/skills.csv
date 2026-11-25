@@ -1,5 +1,6 @@
 status,path,category,name,new_category,new_name,new_description,description,url
 picked,glass/eng/workon,eng,workon,eng,,,"Start work on a Jira ticket by creating or switching to its branch and moving the ticket to In Progress. Use when the user says ""workon"" or ""work on"" with a Jira key or URL, or wants a branch for a Jira ticket.",
+picked,glass/eng/prd-to-tdd,eng,prd-to-tdd,eng,,,"Draft a technical design document (TDD) from a Confluence PRD, using the smart TDD template for the PRD's class (CareHub, PaceEMR, Data, or IRIS). Use when the user wants a TDD, tech design, or design doc written from a PRD, or gives a PRD link and asks for its technical design.",
 skipped,gstack,gstack,gstack,,,,Router for the gstack skill suite. (gstack),
 skipped,gstack/autoplan,gstack,autoplan,,,,"Auto-review pipeline — reads the full CEO, design, eng, and DX review skills from disk and runs them sequentially with auto-decisions using 6 decision principles. (gstack)",
 picked,gstack/benchmark,gstack,benchmark,eng,,,Web performance regression detection. (gstack),

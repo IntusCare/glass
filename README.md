@@ -214,6 +214,7 @@ Software engineering fundamentals matter more than ever. These skills are my bes
 - **[eng-implement](./crates/skillset/skillset/eng/eng-implement/SKILL.md)**: Implement a piece of work based on a spec or set of tickets.
 - **[eng-implement-mega](./crates/skillset/skillset/eng/eng-implement-mega/SKILL.md)**: Implement the result of /to-spec and /to-tickets in code.
 - **[eng-model](./crates/skillset/skillset/eng/eng-model/SKILL.md)**: Build and sharpen a project's domain model.
+- **[eng-prd-to-tdd](./crates/skillset/skillset/eng/eng-prd-to-tdd/SKILL.md)**: Draft a technical design document (TDD) from a Confluence PRD, using the smart TDD template for the PRD's class (CareHub, PaceEMR, Data, or IRIS).
 - **[eng-retro](./crates/skillset/skillset/eng/eng-retro/SKILL.md)**: Conduct a retrospective on a coding session.
 - **[eng-setup-ts-deep-modules](./crates/skillset/skillset/eng/eng-setup-ts-deep-modules/SKILL.md)**: Wire dependency-cruiser into a TypeScript repo so each package is a deep module, with implementation hidden in subfolders and reachable only through its entry-point files.
 - **[eng-tdd](./crates/skillset/skillset/eng/eng-tdd/SKILL.md)**: Test-driven development.

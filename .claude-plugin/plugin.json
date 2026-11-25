@@ -38,6 +38,7 @@
     "./crates/skillset/skillset/eng/eng-implement",
     "./crates/skillset/skillset/eng/eng-implement-mega",
     "./crates/skillset/skillset/eng/eng-model",
+    "./crates/skillset/skillset/eng/eng-prd-to-tdd",
     "./crates/skillset/skillset/eng/eng-retro",
     "./crates/skillset/skillset/eng/eng-setup-ts-deep-modules",
     "./crates/skillset/skillset/eng/eng-tdd",

@@ -1,0 +1,1 @@
+create a smart template in confluence for each class of prd in docs/prds/prds.csv that can be used by a skill you write to create a tdd from a prd of specific class. Test that the skill produces an analgous tdd for each prd in docs/prds/prds.csv, looping up to 5 times to get the best result.

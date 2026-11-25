@@ -1,0 +1,3 @@
+interface:
+  display_name: "PRD to TDD"
+  short_description: "Draft a TDD from a Confluence PRD"

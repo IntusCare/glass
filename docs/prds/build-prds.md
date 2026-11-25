@@ -1,0 +1,1 @@
+create csv of all the all the PRDs (poduct requiremets documents) in Confluece and there corresponding TDDs (technical design documents). Also include a class for each one such as CareHub, PaceEMR, Data, etc. PaceEMR is also known as CHOMP. Put in in docs/prds/prds.csv.
