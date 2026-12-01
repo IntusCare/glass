@@ -72,6 +72,6 @@ Run the template's quality checklist against the draft and fix every item that f
 
 ## 8. Deliver
 
-Write the TDD as markdown to a local file named `<prd-title-slug>-tdd.md` in the current directory (or the path the user gave), and tell the user where it is, the class and template used, and the open questions that most need an answer.
+Publish the TDD to Confluence without asking, and do not write it to a local file: create it as a **draft** page (`draft: true`) in the PRD's space, titled `TDD: <feature name>`, under the parent the user names or else beside the PRD. Always create it as a draft, never as a published page, so it stays private to the user until they publish it themselves.
 
-Then ask whether to publish it to Confluence. Publish only on a yes: create it as a **draft** page (`draft: true`) in the PRD's space, titled `TDD: <feature name>`, under the parent the user names or else beside the PRD. Never publish without asking: a page in a team space is visible to everyone who can see that space.
+Tell the user the Confluence draft link, the class and template used, and the open questions that most need an answer.
