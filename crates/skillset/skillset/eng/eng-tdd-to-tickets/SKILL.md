@@ -1,5 +1,5 @@
 ---
-name: eng-tdd-tickets
+name: eng-tdd-to-tickets
 description: Cut a Confluence TDD into small, atomic Jira tickets under an epic, with blocking links between them, covering every requirement of the TDD, its PRD, and the comments on both. Use when the user wants a TDD or tech design broken into tickets, stories, or a backlog in a Jira epic, or gives a TDD link and an epic and asks for tickets.
 ---
 

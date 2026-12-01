@@ -1,17 +1,17 @@
 ## What it does
 
-`tdd-tickets` takes a TDD on Confluence and a Jira epic, and files the tickets that build the design under that epic, with `Blocks` links between them. It reads the TDD, the PRD behind it, and every comment on both, so decisions settled in review threads make it into the tickets.
+`tdd-to-tickets` takes a TDD on Confluence and a Jira epic, and files the tickets that build the design under that epic, with `Blocks` links between them. It reads the TDD, the PRD behind it, and every comment on both, so decisions settled in review threads make it into the tickets.
 
 Coverage is checked in both directions before anything is filed. Every requirement from the PRD, every piece of the TDD's design, and every comment decision maps to at least one ticket, and every ticket maps back to at least one requirement. Gaps get a ticket; tickets with nothing behind them get dropped.
 
 ## When to reach for it
 
-Type `/eng-tdd-tickets <TDD link> <epic key or link>`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when you ask for a TDD to be broken into tickets. With either argument missing, it asks for it. Being picked automatically never files anything: it shows you the plan and waits for a yes.
+Type `/eng-tdd-to-tickets <TDD link> <epic key or link>`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when you ask for a TDD to be broken into tickets. With either argument missing, it asks for it. Being picked automatically never files anything: it shows you the plan and waits for a yes.
 
 | Your situation | Reach for |
 | --- | --- |
 | You have a PRD and no design yet | [prd-to-tdd](https://aihero.dev/skills-prd-to-tdd) |
-| The TDD is reviewed and the epic exists | `tdd-tickets` |
+| The TDD is reviewed and the epic exists | `tdd-to-tickets` |
 | The plan lives in a conversation or local spec, not Confluence | [to-tickets](https://aihero.dev/skills-to-tickets) |
 | A ticket is filed and you want to start it | [workon](https://aihero.dev/skills-workon) |
 
@@ -43,4 +43,4 @@ It will look for the TDD that covers the PRD and confirm it with you. Without a 
 
 ## Where it fits
 
-A chain step: [prd-to-tdd](https://aihero.dev/skills-prd-to-tdd) writes the design, `tdd-tickets` cuts it into work, and [workon](https://aihero.dev/skills-workon) starts each ticket. For the whole map, see [ask-matt](https://aihero.dev/skills-ask-matt).
+A chain step: [prd-to-tdd](https://aihero.dev/skills-prd-to-tdd) writes the design, `tdd-to-tickets` cuts it into work, and [workon](https://aihero.dev/skills-workon) starts each ticket. For the whole map, see [ask-matt](https://aihero.dev/skills-ask-matt).

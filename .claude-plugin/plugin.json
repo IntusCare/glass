@@ -42,7 +42,7 @@
     "./crates/skillset/skillset/eng/eng-retro",
     "./crates/skillset/skillset/eng/eng-setup-ts-deep-modules",
     "./crates/skillset/skillset/eng/eng-tdd",
-    "./crates/skillset/skillset/eng/eng-tdd-tickets",
+    "./crates/skillset/skillset/eng/eng-tdd-to-tickets",
     "./crates/skillset/skillset/eng/eng-to-spec",
     "./crates/skillset/skillset/eng/eng-to-tickets",
     "./crates/skillset/skillset/eng/eng-workon",
