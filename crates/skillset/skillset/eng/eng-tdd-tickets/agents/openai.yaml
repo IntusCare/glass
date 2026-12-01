@@ -1,0 +1,3 @@
+interface:
+  display_name: "TDD to Tickets"
+  short_description: "Cut a TDD into Jira tickets under an epic"
