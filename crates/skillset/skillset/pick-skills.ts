@@ -45,36 +45,44 @@ Invoke \`${invoke}\` with the user's arguments and do nothing else.
 `;
 }
 
+/** Parse skills.csv text into its rows marked `picked`. */
+export function pickedRows(csvText: string): Row[] {
+  const { data } = Papa.parse<Row>(csvText, {
+    header: true,
+    skipEmptyLines: true,
+  });
+  return data.filter((row) => row.status === "picked");
+}
+
+/** The `<category>/<category>-<name>` folder a picked row lives in. */
+export function pickFolder(row: Row): string {
+  const category = row.new_category || row.category;
+  return `${category}/${category}-${row.new_name || row.name}`;
+}
+
 export async function pickSkills(
   csv: string,
   root: string,
 ): Promise<{ created: string[]; skipped: string[] }> {
-  const { data } = Papa.parse<Row>(await fs.readFile(csv, "utf8"), {
-    header: true,
-    skipEmptyLines: true,
-  });
   const created: string[] = [];
   const skipped: string[] = [];
-  for (const row of data) {
-    if (row.status !== "picked") continue;
+  for (const row of pickedRows(await fs.readFile(csv, "utf8"))) {
     const folder = row.path.split("/")[0] ?? "";
     const suite = pluginNames[folder] ?? folder;
     const cmd = basename(row.path);
-    const category = row.new_category || row.category;
-    const name = row.new_name || row.name;
+    const pick = pickFolder(row);
     const description = row.new_description || row.description;
-    const dir = join(root, category, `${category}-${name}`);
-    const target = join(dir, "SKILL.md");
+    const target = join(root, pick, "SKILL.md");
     if (await fs.pathExists(target)) {
-      skipped.push(`${category}/${category}-${name}`);
+      skipped.push(pick);
       continue;
     }
     await fs.ensureDir(dirname(target));
     await fs.writeFile(
       target,
-      skillMd(`${category}-${name}`, description, `/${suite}:${cmd}`),
+      skillMd(basename(pick), description, `/${suite}:${cmd}`),
     );
-    created.push(`${category}/${category}-${name}`);
+    created.push(pick);
   }
   return { created, skipped };
 }

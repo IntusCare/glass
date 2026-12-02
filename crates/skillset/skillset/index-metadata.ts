@@ -3,11 +3,13 @@
  * Regenerate the metadata derived from the Picks under
  * crates/skillset/skillset: the plugin manifest's skills list, the
  * .devin/skills discovery symlinks, and the README's Model-invoked block.
- * Run with --check to report stale outputs without writing.
+ * Run with --check to report stale outputs without writing. Either mode
+ * throws if a Pick folder has no `picked` row in skills.csv.
  */
 
 import { dirname, join, resolve } from "node:path";
 import { fs } from "zx";
+import { pickedRows, pickFolder } from "./pick-skills.js";
 
 export const repoRoot = resolve(import.meta.dir, "../../..");
 export const picksRoot = "crates/skillset/skillset";
@@ -162,11 +164,28 @@ async function syncJsonFile(
   }
 }
 
+/**
+ * Throw for any Pick folder that no `picked` row in skills.csv maps to.
+ * pick-skills.ts never deletes, so renaming a row leaves the old folder behind.
+ */
+async function assertNoOrphans(repo: string, picks: Pick[]): Promise<void> {
+  const csv = await fs.readFile(join(repo, picksRoot, "skills.csv"), "utf8");
+  const wanted = new Set(
+    pickedRows(csv).map((row) => `${picksRoot}/${pickFolder(row)}`),
+  );
+  for (const pick of picks) {
+    if (!wanted.has(pick.dir)) {
+      throw new Error(`${pick.dir} has no picked row in skills.csv`);
+    }
+  }
+}
+
 export async function indexMetadata(
   repo: string,
   opts: { check: boolean },
 ): Promise<string[]> {
   const picks = await findPicks(repo);
+  await assertNoOrphans(repo, picks);
   const stale: string[] = [];
 
   await syncJsonFile(

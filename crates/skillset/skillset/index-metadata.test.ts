@@ -21,7 +21,14 @@ async function writePick(
   name: string,
   description: string,
   frontmatterName?: string,
+  opts: { picked: boolean } = { picked: true },
 ) {
+  if (opts.picked) {
+    await fs.appendFile(
+      join(repo, "crates/skillset/skillset/skills.csv"),
+      `picked,fixture/${name},${category},${name},,,,${description},\n`,
+    );
+  }
   const dir = join(
     repo,
     "crates/skillset/skillset",
@@ -46,6 +53,10 @@ beforeEach(async () => {
     agents: [],
   });
   await fs.writeFile(join(repo, "README.md"), readme("stale\n\n"));
+  await fs.outputFile(
+    join(repo, "crates/skillset/skillset/skills.csv"),
+    "status,path,category,name,new_category,new_name,new_description,description,url\n",
+  );
 });
 
 afterEach(async () => {
@@ -152,6 +163,14 @@ test("check returns stale outputs without writing, then clean after write", asyn
   ).toEqual(["./old"]);
   expect(await indexMetadata(repo, { check: false })).not.toEqual([]);
   expect(await indexMetadata(repo, { check: true })).toEqual([]);
+});
+
+test("a Pick folder with no picked row in skills.csv throws naming it", async () => {
+  await writePick("eng", "test-first", "T.");
+  await writePick("eng", "tdd", "T.", undefined, { picked: false });
+  await expect(indexMetadata(repo, { check: true })).rejects.toThrow(
+    "crates/skillset/skillset/eng/eng-tdd has no picked row in skills.csv",
+  );
 });
 
 test("firstSentence", () => {
