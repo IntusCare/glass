@@ -23,6 +23,8 @@ An Atlassian MCP server connected to `intuscare.atlassian.net`, with permission 
 
 Each ticket is one change: one pull request, reviewable in one sitting, mergeable on its own without breaking `main`. Tests ride along in the acceptance criteria rather than getting their own tickets. Shared foundations (a schema change, a permission) are their own tickets that the rest are blocked by, and a `Blocks` link exists only where one ticket truly needs what another produces, so as much work as possible can start in parallel.
 
+Each ticket also carries a **QA acceptance criteria** section: a few bullets of the form "Layer: what must be proven", covering role denials, the patient boundary and regressions. Role criteria follow the feature: a read-only feature says a Read-only caller succeeds and only a caller with no access is refused, while a write action refuses Read-only too, with the code and message named. Links read the way Jira shows them: a ticket "is blocked by" what it depends on.
+
 An open question in the TDD never gets answered by a ticket. It becomes a small spike whose deliverable is the decision, and the tickets it affects wait on it.
 
 ## Common questions
