@@ -39,6 +39,34 @@ A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* 
 **Triage role**:
 A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
 
+### PHI redaction
+
+**Redaction**:
+One piece of PHI that a person or agent removed from a text and stored, leaving a **Redaction link** in its place.
+_Avoid_: post, entry, log, snippet
+
+**Redaction link**:
+The URL that stands in for a **Redaction** in the original text. It identifies the **Redaction** but grants nothing: only a signed-in Intus user can read what it points to.
+_Avoid_: token, PHI link
+
+**Context**:
+The document a **Redaction** was taken from: a web page, or an app window when there is no page address. Stored with the same protection as PHI.
+_Avoid_: page, source, whole text
+
+**Access log**:
+The record of who viewed or copied a **Redaction** and when. It outlives the **Redaction** it describes.
+
+**Eradication**:
+Permanent removal of a **Redaction**'s text. Its **Access log** remains.
+_Avoid_: delete, purge
+
+**Feedback label**:
+A reader's mark on a **Redaction**: "not PHI" or "should have been redacted automatically". It records an example for tuning detection and changes nothing else.
+
+**Recovery**:
+Replacing the **Redaction links** in a text with the PHI they stand for, for a reader allowed to see it.
+_Avoid_: unredact, restore
+
 ## Relationships
 
 - A **Suite** holds many **Skills**, each in one **Category**
@@ -46,6 +74,8 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries one **Triage role** at a time
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
+- A **Context** holds many **Redactions**; a **Redaction** has one **Redaction link** and at most one **Context**
+- Every view, copy, or **Recovery** of a **Redaction** adds to its **Access log**
 
 ## Flagged ambiguities
 
