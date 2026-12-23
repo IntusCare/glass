@@ -1,5 +1,5 @@
 fastapi==0.168.4
 presidio-analyzer==2.2.366
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
-pytest
-httpx
+pytest==9.2.0
+httpx==0.29.0
