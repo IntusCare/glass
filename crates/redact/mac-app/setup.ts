@@ -58,7 +58,8 @@ if (import.meta.main) {
   if (baseUrl) {
     await $`defaults write care.intus.redact baseUrl ${baseUrl.replace(/\/+$/, "")}`;
   }
-  await $`open -a Raycast`.nothrow();
+  // By path: a just-installed app is not yet known to `open -a` by name.
+  await $`open /Applications/Raycast.app`.nothrow();
   console.log(`
 Installed ${target}
 

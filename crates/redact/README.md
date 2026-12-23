@@ -6,6 +6,8 @@ Replaces PHI with a Redaction link that only Intus staff can open. Four parts: `
 
 One command sets up and starts everything. It needs the internet the first time only, to install Postgres, Python and the Presidio model through Homebrew. After that it runs with no connection.
 
+You need [Homebrew](https://brew.sh) and [Bun](https://bun.sh) installed first.
+
 ```sh
 bun install
 bun run redact
@@ -34,4 +36,16 @@ cd crates/redact/mac-app
 bun run setup http://localhost:3210
 ```
 
-Then follow the directions it prints to add the Script Command to Raycast. The first press of Cmd+Shift+R opens the local sign-in page.
+Then follow the directions it prints to add the Script Command to Raycast.
+
+- If Raycast was just installed, macOS asks once whether to open an app downloaded from the internet. Accept it.
+- The first press of Cmd+Shift+R makes macOS ask to let Raycast use Accessibility (System Settings, needs your Mac password) and to control System Events. Allow both, then press again.
+- The first press also opens the local sign-in page in your default browser, which may not be the browser you signed in with above.
+
+## Run the checks
+
+`bun run check` needs a second database for the API tests. Create it once:
+
+```sh
+createdb redact_test
+```
