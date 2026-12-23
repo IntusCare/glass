@@ -16,8 +16,9 @@
       "crates/skillset/package.json",
       "crates/skillset/tsconfig.json",
       "crates/skillset/skillset/*.ts",
-      "apps/**",
-      "packages/**",
+      "crates/redact/**",
+      "!!**/.next",
+      "!!**/next-env.d.ts",
       "!!**/dist",
       "!!**/node_modules",
       "!!**/.turbo"

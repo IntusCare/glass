@@ -1,0 +1,33 @@
+{
+  "name": "@glass/redact-web-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./api": "./src/api/app.ts",
+    "./testing": "./src/api/testing.ts"
+  },
+  "scripts": {
+    "dev": "next dev --port 3210",
+    "build": "next build",
+    "start": "next start --port 3210",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src",
+    "migrate": "bun src/api/migrate.ts"
+  },
+  "dependencies": {
+    "@workos-inc/authkit-nextjs": "4.7.0",
+    "jose": "6.3.1",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.2",
+    "@types/node": "22.20.4",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
+  }
+}

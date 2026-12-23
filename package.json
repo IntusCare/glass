@@ -13,10 +13,10 @@
     "node": ">=24.22.0"
   },
   "workspaces": [
-    "apps/*",
-    "packages/*",
     "scripts",
-    "crates/skillset"
+    "crates/skillset",
+    "crates/redact/web-app",
+    "crates/redact/mcp"
   ],
   "scripts": {
     "build": "turbo run build",
