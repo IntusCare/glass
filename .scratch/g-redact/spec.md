@@ -12,7 +12,7 @@ A new crate, `crates/redact`, with four parts, plus a skill in `crates/skillset`
 
 | Part | What it is | Runs on |
 | --- | --- | --- |
-| `web-app` | Next.js: link page, HTTP API, sign-in (WorkOS AuthKit), Neon Postgres | Vercel |
+| `web-app` | Next.js: link page, HTTP API, sign-in (WorkOS AuthKit), Supabase Postgres | Vercel |
 | `mcp` | MCP server exposing the tools; calls the `web-app` HTTP API | Vercel, own project |
 | `redactor` | Python, Microsoft Presidio with `en_core_web_lg`; text in, spans out | Vercel, own project |
 | `mac-app` | Raycast Script Command (one AppleScript file) and a setup script | The user's Mac |
@@ -49,7 +49,7 @@ A setup script installs Homebrew if missing, installs Raycast with Homebrew if m
 - Readers must be members of the Intus WorkOS organization (ADR 0001).
 - One page per Context. Each Redaction from that Context is a row with a checkbox and a copy button; the opened token's row is highlighted. The Context is the parent in the checkbox tree and shows only its title and address (ADR 0002).
 - "Copy whole text" copies all Redactions on the page joined together. Checked rows can be copied together.
-- Access log on the page, visible to every reader: page views, each copy (with which Redactions), each Recovery, each Eradication.
+- Access log on the page, visible to every reader: page views, each copy (with which Redactions), each Recovery, each Dematerialization.
 - Two Feedback label buttons per Redaction: "this is not PHI" and "this should have been redacted automatically". They record an example and change nothing else.
 - Out of scope: browsing other Redactions by the same user, a user switcher, editing with history.
 
@@ -60,7 +60,7 @@ Agents sign in with the MCP OAuth flow backed by WorkOS, so every call is tied t
 - `redact range`: takes the full text plus a start and end position, stores the rest as Context, returns the text with the Redaction link in place.
 - `redact clob`: sends the text to the `redactor`, redacts every span it finds, returns the text with links in place.
 - `recover clob`: Recovery. Replaces Redaction links with their text for any signed-in Intus user's agent, logged per Redaction.
-- Eradication is not an MCP tool.
+- Dematerialization is not an MCP tool.
 
 The agent's model reads the raw text before calling a tool. The tools clean what an agent writes out; they do not hide PHI from the agent.
 
@@ -73,9 +73,9 @@ The agent's model reads the raw text before calling a tool. The tools clean what
 
 ## Storage
 
-- Neon Postgres. `web-app` encrypts each Redaction's text and each Context before writing; the key lives only in Vercel settings.
+- Supabase Postgres, used only as a database (sign-in stays with WorkOS). `web-app` connects through the Supabase connection pooler. `web-app` encrypts each Redaction's text and each Context before writing; the key lives only in Vercel settings.
 - No automatic expiry.
-- Eradication (p2): any signed-in Intus user may eradicate a Redaction on the link page after typing its text (the full text up to 40 characters, the first 40 beyond that). The text is removed, along with the text stored in its Context; the Access log remains.
+- Dematerialization (p2): any signed-in Intus user may dematerialize a Redaction on the link page after typing its text (the full text up to 40 characters, the first 40 beyond that). The text is removed, along with the text stored in its Context; the Access log remains.
 
 ## Skill
 
@@ -83,7 +83,7 @@ The agent's model reads the raw text before calling a tool. The tools clean what
 
 ## Blocked on Intus
 
-- Signed BAAs with Vercel and Neon. Until then the deployment holds synthetic text only, and the server refuses production mode without a setting that says the BAAs are in place.
+- Signed BAAs with Vercel and Supabase. Until then the deployment holds synthetic text only, and the server refuses production mode without a setting that says the BAAs are in place.
 - Vercel Large Functions enabled for the `redactor` project.
 - DNS record for `apps.intus.care`.
 

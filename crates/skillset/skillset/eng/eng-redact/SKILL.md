@@ -29,4 +29,4 @@ Show the recovered text to the user in this conversation only. Never write it to
 
 ## What you cannot do
 
-Eradication (permanently removing the stored text) is not a tool. It happens on the link's page, where a person must type the text to confirm. Point the user to the link.
+Dematerialization (permanently removing the stored text) is not a tool. It happens on the link's page, where a person must type the text to confirm. Point the user to the link.
