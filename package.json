@@ -16,7 +16,8 @@
     "scripts",
     "crates/skillset",
     "crates/redact/web-app",
-    "crates/redact/mcp"
+    "crates/redact/mcp",
+    "crates/redact/mac-app"
   ],
   "scripts": {
     "build": "turbo run build",

@@ -10,6 +10,17 @@
         "typescript": "7.0.2",
       },
     },
+    "crates/redact/mac-app": {
+      "name": "@glass/redact-mac-app",
+      "version": "0.0.0",
+      "dependencies": {
+        "zx": "8.8.5",
+      },
+      "devDependencies": {
+        "@types/bun": "1.4.2",
+        "@types/node": "22.20.4",
+      },
+    },
     "crates/redact/mcp": {
       "name": "@glass/redact-mcp",
       "version": "0.0.0",
@@ -88,6 +99,8 @@
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.5.14", "", { "os": "win32", "cpu": "x64" }, "sha512-oJWmBhoHsnhUKIke+0gXDX0mltJrWHA1UyHsrTlXwX0TL64ilVZAo+TYZm97baecV0esBdpzy3k96q+09JaZUQ=="],
 
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
+
+    "@glass/redact-mac-app": ["@glass/redact-mac-app@workspace:crates/redact/mac-app"],
 
     "@glass/redact-mcp": ["@glass/redact-mcp@workspace:crates/redact/mcp"],
 
