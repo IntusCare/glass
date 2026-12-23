@@ -17,6 +17,7 @@
       "crates/skillset/tsconfig.json",
       "crates/skillset/skillset/*.ts",
       "crates/redactor/**",
+      "!!crates/redactor/docs/diagrams",
       "!!**/.next",
       "!!**/next-env.d.ts",
       "!!**/dist",

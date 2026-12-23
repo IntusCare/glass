@@ -1,0 +1,15 @@
+sequenceDiagram
+  actor U as User
+  participant R as Raycast script
+  participant A as Focused app
+  participant W as web-app
+  participant D as Postgres
+  U->>R: Cmd+Shift+R on selected text
+  R->>A: Copy selection, read field text and page address
+  R->>W: POST /phi with text and Context, device token
+  W->>W: Check token and Intus membership
+  W->>D: Store encrypted Redaction and Context
+  W-->>R: Redaction link
+  R->>A: Paste link over the selection
+  R->>A: Restore the clipboard
+  Note over R,A: On any failure nothing is pasted and a notification is shown

@@ -1,0 +1,17 @@
+graph LR
+  hotkey["mac-app<br/>Cmd+Shift+R hotkey"]
+  agent["Agent<br/>with eng-redact skill"]
+  reader["Intus staff<br/>in a browser"]
+  mcp["mcp<br/>MCP tools"]
+  web["web-app<br/>HTTP API and link page"]
+  censor["censor<br/>Presidio PHI detection"]
+  db[("Postgres<br/>encrypted Redactions")]
+  workos["WorkOS<br/>sign-in and membership"]
+
+  hotkey -->|"device token"| web
+  agent -->|"WorkOS access token"| mcp
+  mcp -->|"forwards the caller's token"| web
+  reader -->|"AuthKit session"| web
+  web -->|"shared secret, text in, spans out"| censor
+  web -->|"AES-256-GCM ciphertext"| db
+  web -->|"is this user in Intus?"| workos

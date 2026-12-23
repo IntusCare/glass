@@ -2,6 +2,15 @@
 
 Replaces PHI with a Redaction link that only Intus staff can open. Four parts: `web-app` (the link page and HTTP API), `mcp` (tools for agents), `censor` (Presidio detection) and `mac-app` (the Cmd+Shift+R hotkey). The design is in [`.scratch/g-redact/spec.md`](../../.scratch/g-redact/spec.md).
 
+![The parts of redactor and how they call each other](./docs/diagrams/architecture.svg)
+
+| Read | For |
+| --- | --- |
+| [docs/architecture.md](./docs/architecture.md) | The parts, who may call what, what is stored and how it is encrypted |
+| [docs/flows.md](./docs/flows.md) | The hotkey, first sign-in, agent and link-page flows, with diagrams |
+| [docs/api.md](./docs/api.md) | The HTTP API, the MCP tools and every setting |
+| [mac-app/README.md](./mac-app/README.md) | Installing and using the hotkey |
+
 ## Run it on your Mac
 
 One command sets up and starts everything on your machine. Nothing is deployed and no hosted service is used: the database, sign-in and PHI detection all run locally. The first run downloads Postgres, Python and the Presidio model through Homebrew.

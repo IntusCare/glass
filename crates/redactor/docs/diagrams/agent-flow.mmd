@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant G as Agent
+  participant M as mcp
+  participant W as web-app
+  participant C as censor
+  participant D as Postgres
+  G->>M: redact_clob with text, WorkOS access token
+  M->>W: POST /phi/api/clobs, same token
+  W->>W: Check token and Intus membership
+  W->>C: POST /detect with shared secret
+  C-->>W: Spans of PHI
+  W->>D: One Context, one Redaction per span, all encrypted
+  W-->>M: Text with Redaction links in place
+  M-->>G: Text that is safe to share
+  Note over W,C: If the censor is down, redact_clob fails and redact_range still works
