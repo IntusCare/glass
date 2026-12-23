@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "setup": "bun setup.ts",
+    "local": "bun local.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
   },
