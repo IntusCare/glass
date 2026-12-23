@@ -39,21 +39,21 @@ on redact()
 		set appName to name of first application process whose frontmost is true
 	end tell
 
-	set selection to copySelection()
-	if selection is "" then error "Select the text to redact first."
+	set selectedText to copySelection()
+	if selectedText is "" then error "Select the text to redact first."
 
 	-- The Context is read before anything is replaced, without touching the selection.
 	set windowTitle to frontWindowTitle(appName)
 	set address to browserAddress(appName)
 	set contextText to focusedFieldText(appName)
-	if contextText is "" then set contextText to selection
+	if contextText is "" then set contextText to selectedText
 
 	set context to current application's NSMutableDictionary's dictionary()
 	context's setObject:contextText forKey:"text"
 	context's setObject:appName forKey:"app"
 	if windowTitle is not "" then context's setObject:windowTitle forKey:"title"
 	if address is not "" then context's setObject:address forKey:"address"
-	set body to current application's NSDictionary's dictionaryWithObjects:{selection, context} forKeys:{"text", "context"}
+	set body to current application's NSDictionary's dictionaryWithObjects:{selectedText, context} forKeys:{"text", "context"}
 
 	set token to storedToken()
 	if token is "" then set token to signIn(appName)
@@ -78,10 +78,10 @@ end redact
 on copySelection()
 	set pasteboard to current application's NSPasteboard's generalPasteboard()
 	pasteboard's clearContents()
-	set before to pasteboard's changeCount()
+	set countBefore to pasteboard's changeCount()
 	tell application "System Events" to keystroke "c" using command down
 	repeat 20 times
-		if (pasteboard's changeCount()) is not before then exit repeat
+		if (pasteboard's changeCount()) is not countBefore then exit repeat
 		delay 0.05
 	end repeat
 	set copied to pasteboard's stringForType:(current application's NSPasteboardTypeString)
