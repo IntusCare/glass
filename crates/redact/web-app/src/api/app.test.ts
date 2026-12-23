@@ -567,6 +567,27 @@ describe("review fixes", () => {
     expect((await open()).json.accessLog).toHaveLength(2);
   });
 
+  test("a Redaction added after a recent view is logged when it is shown", async () => {
+    const context = { text: "x", address: "https://jira.example/browse/ADD-1" };
+    const first = await redact("Maria Lopez", context);
+    const open = () =>
+      t.call("GET", `/phi/api/redactions/${first.json.token}`, { as: ANA });
+    await open();
+    const added = await redact("03/14/1948", context);
+
+    const views = (await open()).json.accessLog.filter(
+      (e: { event: string }) => e.event === "view",
+    );
+    expect(views).toHaveLength(2);
+    expect(
+      views.some(
+        (e: { tokens: string[] }) =>
+          e.tokens.length === 1 && e.tokens[0] === added.json.token,
+      ),
+    ).toBe(true);
+    expect((await open()).json.accessLog).toHaveLength(2);
+  });
+
   test("a view is logged for every Redaction the page shows", async () => {
     const context = { text: "x", address: "https://jira.example/browse/V-1" };
     const a = await redact("Maria Lopez", context);

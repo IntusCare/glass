@@ -173,18 +173,22 @@ export function createRedactApi(options: RedactApiOptions) {
     );
     // The page reloads itself after each action; that is the same viewing, so
     // a view by the same reader within a few minutes is logged once.
-    const recent = await pool.query(
-      `select 1 from access_log
+    // Redactions added since then were not seen, so they are logged.
+    const shownTokens = shown.rows.map((row) => row.token);
+    const recent = await pool.query<{ tokens: string[] }>(
+      `select tokens from access_log
        where context_id = $1 and actor_id = $2 and event = 'view'
-         and at > now() - interval '${VIEW_WINDOW_MINUTES} minutes' limit 1`,
+         and at > now() - interval '${VIEW_WINDOW_MINUTES} minutes'`,
       [contextId, actor.id],
     );
-    if (recent.rowCount === 0) {
+    const seen = new Set(recent.rows.flatMap((row) => row.tokens));
+    const unseen = shownTokens.filter((shownToken) => !seen.has(shownToken));
+    if (unseen.length > 0) {
       await log(
         actor,
         "view",
         contextId,
-        shown.rows.map((row) => row.token),
+        recent.rowCount === 0 ? shownTokens : unseen,
       );
     }
     const [context, redactions, accessLog, labels] = await Promise.all([
