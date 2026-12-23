@@ -28,7 +28,7 @@ The `redact` MCP server must be connected and signed in with your Intus account.
 
 **`redact_clob` failed. Is redaction down?** Only automatic detection is. `redact_range` and the hotkey do not use the detector, and the agent falls back to `redact_range`.
 
-**Can the agent delete a Redaction?** No. Eradication happens on the link's page, where a person types the text to confirm.
+**Can the agent delete a Redaction?** No. Dematerialization happens on the link's page, where a person types the text to confirm.
 
 ## It's working if
 

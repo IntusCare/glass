@@ -208,9 +208,9 @@ describe("Feedback labels", () => {
   });
 });
 
-describe("Eradication", () => {
-  function eradicate(token: string, confirmation: string, as = BEN) {
-    return t.call("POST", `/phi/api/redactions/${token}/eradication`, {
+describe("Dematerialization", () => {
+  function dematerialize(token: string, confirmation: string, as = BEN) {
+    return t.call("POST", `/phi/api/redactions/${token}/dematerialization`, {
       as,
       body: { confirmation },
     });
@@ -220,7 +220,7 @@ describe("Eradication", () => {
     const created = await redact("Maria Lopez", { text: "x" });
     await open(created.json.token, ANA);
 
-    const done = await eradicate(created.json.token, "Maria Lopez");
+    const done = await dematerialize(created.json.token, "Maria Lopez");
     expect(done.status).toBe(204);
 
     const { json } = await open(created.json.token, ANA);
@@ -232,7 +232,7 @@ describe("Eradication", () => {
       ]),
     ).toEqual([
       ["view", ANA],
-      ["eradication", BEN],
+      ["dematerialization", BEN],
     ]);
     const stored = await t.pool.query(
       "select text_enc from redactions where token = $1",
@@ -243,7 +243,7 @@ describe("Eradication", () => {
 
   test("is refused unless the reader types the Redaction's text", async () => {
     const created = await redact("Maria Lopez", { text: "x" });
-    const wrong = await eradicate(created.json.token, "maria lopez");
+    const wrong = await dematerialize(created.json.token, "maria lopez");
     expect(wrong.status).toBe(422);
     expect(wrong.json).toEqual({ error: "confirmation_mismatch" });
     const { json } = await open(created.json.token);
@@ -254,16 +254,16 @@ describe("Eradication", () => {
     const long =
       "Maria Lopez lives at 12 Oak Street, Springfield, with her sister.";
     const created = await redact(long, { text: "x" });
-    const short = await eradicate(created.json.token, long.slice(0, 39));
+    const short = await dematerialize(created.json.token, long.slice(0, 39));
     expect(short.status).toBe(422);
-    const done = await eradicate(created.json.token, long.slice(0, 40));
+    const done = await dematerialize(created.json.token, long.slice(0, 40));
     expect(done.status).toBe(204);
   });
 
   test("cannot be repeated", async () => {
     const created = await redact("Maria Lopez", { text: "x" });
-    await eradicate(created.json.token, "Maria Lopez");
-    const again = await eradicate(created.json.token, "Maria Lopez");
+    await dematerialize(created.json.token, "Maria Lopez");
+    const again = await dematerialize(created.json.token, "Maria Lopez");
     expect(again.status).toBe(409);
   });
 });
@@ -294,12 +294,16 @@ describe("Recovery", () => {
     });
   });
 
-  test("leaves eradicated, unknown, and foreign links as they are", async () => {
+  test("leaves dematerialized, unknown, and foreign links as they are", async () => {
     const gone = await redact("Maria Lopez", { text: "x" });
-    await t.call("POST", `/phi/api/redactions/${gone.json.token}/eradication`, {
-      as: BEN,
-      body: { confirmation: "Maria Lopez" },
-    });
+    await t.call(
+      "POST",
+      `/phi/api/redactions/${gone.json.token}/dematerialization`,
+      {
+        as: BEN,
+        body: { confirmation: "Maria Lopez" },
+      },
+    );
     const unknown = `${TEST_BASE_URL}/phi/3b0c8f0e-6a55-4c0f-9d39-0a4d3c1f2b11`;
     const foreign = `https://elsewhere.example/phi/${gone.json.token}`;
     const text = `${gone.json.link} ${unknown} ${foreign}`;
@@ -649,14 +653,14 @@ describe("review fixes", () => {
     expect(first.json.token).not.toBe(second.json.token);
   });
 
-  test("Eradication also removes the text kept in the Context", async () => {
+  test("Dematerialization also removes the text kept in the Context", async () => {
     const created = await redact("Maria Lopez", {
       text: "Called Maria Lopez about the fall.",
       address: "https://jira.example/browse/E-9",
     });
     await t.call(
       "POST",
-      `/phi/api/redactions/${created.json.token}/eradication`,
+      `/phi/api/redactions/${created.json.token}/dematerialization`,
       { as: ANA, body: { confirmation: "Maria Lopez" } },
     );
     const { rows } = await t.pool.query(

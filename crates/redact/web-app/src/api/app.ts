@@ -30,21 +30,21 @@ export type ContextInput = {
   title?: string | undefined;
 };
 
-export type AccessEvent = "view" | "copy" | "recovery" | "eradication";
+export type AccessEvent = "view" | "copy" | "recovery" | "dematerialization";
 
 export const FEEDBACK_LABELS = ["not_phi", "should_be_automatic"] as const;
 export type FeedbackLabel = (typeof FEEDBACK_LABELS)[number];
 
-/** How much of a Redaction a reader must type to eradicate it. */
+/** How much of a Redaction a reader must type to dematerialize it. */
 const VIEW_WINDOW_MINUTES = 5;
-export const ERADICATION_CONFIRMATION_LENGTH = 40;
+export const DEMATERIALIZATION_CONFIRMATION_LENGTH = 40;
 
 export type LinkPage = {
   opened: string;
   context: { title: string; address?: string };
   redactions: {
     token: string;
-    /** Null once the Redaction has been eradicated. */
+    /** Null once the Redaction has been dematerialized. */
     text: string | null;
     createdBy: string;
     createdAt: string;
@@ -280,7 +280,7 @@ export function createRedactApi(options: RedactApiOptions) {
   }
 
   /** Removes a Redaction's text for good. Its Access log stays. */
-  async function eradicate(
+  async function dematerialize(
     actor: Actor,
     token: string,
     confirmation: string,
@@ -291,26 +291,27 @@ export function createRedactApi(options: RedactApiOptions) {
       [token],
     );
     const stored = rows[0]?.text_enc ?? null;
-    if (stored === null) throw new HttpError(409, "already_eradicated");
+    if (stored === null) throw new HttpError(409, "already_dematerialized");
     const expected = decrypt(key, stored).slice(
       0,
-      ERADICATION_CONFIRMATION_LENGTH,
+      DEMATERIALIZATION_CONFIRMATION_LENGTH,
     );
     if (confirmation !== expected) {
       throw new HttpError(422, "confirmation_mismatch");
     }
     const removed = await pool.query(
-      `update redactions set text_enc = null, eradicated_at = now()
+      `update redactions set text_enc = null, dematerialized_at = now()
        where token = $1 and text_enc is not null`,
       [token],
     );
-    if (removed.rowCount === 0) throw new HttpError(409, "already_eradicated");
+    if (removed.rowCount === 0)
+      throw new HttpError(409, "already_dematerialized");
     // The Context held the same text around the link, so it goes too.
     await pool.query("update contexts set body_enc = $2 where id = $1", [
       contextId,
       encrypt(key, ""),
     ]);
-    await log(actor, "eradication", contextId, [token]);
+    await log(actor, "dematerialization", contextId, [token]);
   }
 
   const linkPattern = new RegExp(
@@ -563,8 +564,8 @@ export function createRedactApi(options: RedactApiOptions) {
         await setFeedbackLabel(actor, id, label);
         return new Response(null, { status: 204 });
       }
-      if (action === "eradication") {
-        await eradicate(
+      if (action === "dematerialization") {
+        await dematerialize(
           actor,
           id,
           requireString(body.confirmation, "confirmation"),
@@ -585,7 +586,7 @@ export function createRedactApi(options: RedactApiOptions) {
     openLink,
     recordCopy,
     setFeedbackLabel,
-    eradicate,
+    dematerialize,
     approveDeviceSignIn,
     async fetch(request: Request): Promise<Response> {
       try {

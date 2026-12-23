@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   type AccessEvent,
-  ERADICATION_CONFIRMATION_LENGTH,
+  DEMATERIALIZATION_CONFIRMATION_LENGTH,
   type FeedbackLabel,
   type LinkPage,
 } from "@/api/app";
@@ -15,7 +15,7 @@ const EVENT_VERBS: Record<AccessEvent, string> = {
   view: "viewed",
   copy: "copied",
   recovery: "recovered",
-  eradication: "eradicated",
+  dematerialization: "dematerialized",
 };
 
 const LABEL_NAMES: Record<FeedbackLabel, string> = {
@@ -36,7 +36,9 @@ export function LinkPageView({ page }: { page: LinkPage }) {
   const readable = page.redactions.filter((r) => r.text !== null);
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [notice, setNotice] = useState("");
-  const [eradicating, setEradicating] = useState<Redaction | null>(null);
+  const [dematerializing, setDematerializing] = useState<Redaction | null>(
+    null,
+  );
   const parent = useRef<HTMLInputElement>(null);
 
   const allChecked = readable.length > 0 && checked.size === readable.length;
@@ -167,7 +169,7 @@ export function LinkPageView({ page }: { page: LinkPage }) {
               />
               <div className="redaction-body">
                 {redaction.text === null ? (
-                  <p className="eradicated">Eradicated</p>
+                  <p className="dematerialized">Dematerialized</p>
                 ) : (
                   <p className="redaction-text">{redaction.text}</p>
                 )}
@@ -210,9 +212,9 @@ export function LinkPageView({ page }: { page: LinkPage }) {
                     <button
                       type="button"
                       className="button quiet danger"
-                      onClick={() => setEradicating(redaction)}
+                      onClick={() => setDematerializing(redaction)}
                     >
-                      Eradicate
+                      Dematerialize
                     </button>
                   </div>
                 )}
@@ -249,15 +251,15 @@ export function LinkPageView({ page }: { page: LinkPage }) {
         </table>
       </section>
 
-      {eradicating && (
-        <EradicateDialog
-          redaction={eradicating}
-          number={number(eradicating.token)}
+      {dematerializing && (
+        <DematerializeDialog
+          redaction={dematerializing}
+          number={number(dematerializing.token)}
           onClose={(done) => {
-            setEradicating(null);
+            setDematerializing(null);
             if (done) {
               setChecked(new Set());
-              setNotice("Eradicated. The text cannot be recovered.");
+              setNotice("Dematerialized. The text cannot be recovered.");
               router.refresh();
             }
           }}
@@ -272,7 +274,7 @@ function Time({ at }: { at: string }) {
   return <time dateTime={at}>{at.slice(0, 16).replace("T", " ")} UTC</time>;
 }
 
-function EradicateDialog({
+function DematerializeDialog({
   redaction,
   number,
   onClose,
@@ -285,26 +287,29 @@ function EradicateDialog({
   const [typed, setTyped] = useState("");
   const [error, setError] = useState("");
   const text = redaction.text ?? "";
-  const long = text.length > ERADICATION_CONFIRMATION_LENGTH;
+  const long = text.length > DEMATERIALIZATION_CONFIRMATION_LENGTH;
 
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
 
   async function submit() {
-    const response = await post(`redactions/${redaction.token}/eradication`, {
-      confirmation: typed,
-    });
+    const response = await post(
+      `redactions/${redaction.token}/dematerialization`,
+      {
+        confirmation: typed,
+      },
+    );
     if (response.ok) onClose(true);
     else if (response.status === 422) {
       setError("That does not match the Redaction's text.");
-    } else setError("Could not eradicate. Try again.");
+    } else setError("Could not dematerialize. Try again.");
   }
 
   return (
     <dialog
       ref={dialog}
-      aria-labelledby="eradicate-title"
+      aria-labelledby="dematerialize-title"
       onClose={() => onClose(false)}
     >
       <form
@@ -313,18 +318,18 @@ function EradicateDialog({
           submit();
         }}
       >
-        <h2 id="eradicate-title">Eradicate Redaction {number}</h2>
+        <h2 id="dematerialize-title">Dematerialize Redaction {number}</h2>
         <p>
-          This removes the text for good. Its link will show "Eradicated" and
-          the Access log stays.
+          This removes the text for good. Its link will show "Dematerialized"
+          and the Access log stays.
         </p>
-        <label htmlFor="eradicate-confirmation">
+        <label htmlFor="dematerialize-confirmation">
           {long
-            ? `Type the first ${ERADICATION_CONFIRMATION_LENGTH} characters of the Redaction to confirm`
+            ? `Type the first ${DEMATERIALIZATION_CONFIRMATION_LENGTH} characters of the Redaction to confirm`
             : "Type the Redaction's text to confirm"}
         </label>
         <textarea
-          id="eradicate-confirmation"
+          id="dematerialize-confirmation"
           autoComplete="off"
           rows={long || text.includes("\n") ? 3 : 1}
           value={typed}
@@ -344,7 +349,7 @@ function EradicateDialog({
             className="button danger"
             disabled={typed.length === 0}
           >
-            Eradicate
+            Dematerialize
           </button>
         </div>
       </form>

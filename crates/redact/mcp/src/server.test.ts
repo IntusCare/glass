@@ -53,7 +53,7 @@ async function tool(client: Client, name: string, args: object): Promise<any> {
 }
 
 describe("redact tools", () => {
-  test("offers redact range, redact clob and recover clob, and no eradication", async () => {
+  test("offers redact range, redact clob and recover clob, and no dematerialization", async () => {
     const { tools } = await (await clientAs("ana@intus.care")).listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "recover_clob",

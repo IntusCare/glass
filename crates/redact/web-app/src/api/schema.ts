@@ -17,7 +17,7 @@ create table if not exists redactions (
   created_by_id text not null,
   created_by_email text not null,
   created_at timestamptz not null default now(),
-  eradicated_at timestamptz
+  dematerialized_at timestamptz
 );
 create index if not exists redactions_context on redactions (context_id, seq);
 
@@ -26,7 +26,7 @@ create table if not exists access_log (
   at timestamptz not null default now(),
   actor_id text not null,
   actor_email text not null,
-  event text not null check (event in ('view', 'copy', 'recovery', 'eradication')),
+  event text not null check (event in ('view', 'copy', 'recovery', 'dematerialization')),
   context_id uuid not null references contexts (id),
   tokens uuid[] not null
 );

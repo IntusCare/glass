@@ -26,7 +26,7 @@ export function loadConfig(env: Env): RedactConfig {
 
   if (production && env.REDACT_BAA_SIGNED !== "true") {
     throw new Error(
-      "Refusing production mode: set REDACT_BAA_SIGNED=true once the BAAs with Vercel and Neon are signed",
+      "Refusing production mode: set REDACT_BAA_SIGNED=true once the BAAs with Vercel and Supabase are signed",
     );
   }
   if (production && env.REDACT_DEV_USER) {

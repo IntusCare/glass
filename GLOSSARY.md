@@ -56,9 +56,9 @@ _Avoid_: page, source, whole text
 **Access log**:
 The record of who viewed or copied a **Redaction** and when. It outlives the **Redaction** it describes.
 
-**Eradication**:
+**Dematerialization**:
 Permanent removal of a **Redaction**'s text. Its **Access log** remains.
-_Avoid_: delete, purge
+_Avoid_: delete, purge, eradicate
 
 **Feedback label**:
 A reader's mark on a **Redaction**: "not PHI" or "should have been redacted automatically". It records an example for tuning detection and changes nothing else.

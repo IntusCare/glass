@@ -42,7 +42,7 @@ function failure(message: string) {
   return { isError: true, content: [{ type: "text" as const, text: message }] };
 }
 
-/** The MCP server for PHI redaction. Eradication is deliberately not a tool. */
+/** The MCP server for PHI redaction. Dematerialization is deliberately not a tool. */
 export function createRedactMcp(call: CallWebApp): McpServer {
   const server = new McpServer({ name: "redact", version: "0.0.0" });
 

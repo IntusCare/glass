@@ -182,7 +182,7 @@ input[type="checkbox"] {
   overflow-wrap: anywhere;
 }
 
-.eradicated {
+.dematerialized {
   margin: 0;
   color: var(--muted);
   font-style: italic;
