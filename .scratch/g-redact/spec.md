@@ -32,7 +32,7 @@ Bound to Cmd+Shift+R in Raycast (ADR 0003).
 1. Save the current clipboard.
 2. If no token is in the macOS Keychain: open the `web-app` sign-in page with a one-time code, poll until sign-in finishes, store the returned token in the Keychain. The token is issued by our server, valid 90 days, revocable.
 3. Copy the selection.
-4. Capture the Context before replacing anything: select all and copy; in a browser (Chrome, Safari, Arc, Edge, Firefox) also read the address with Cmd+L, Cmd+A, Cmd+C. Outside a browser the Context is identified by app name plus window title and the address step is skipped.
+4. Capture the Context before replacing anything, without disturbing the selection (select-all or Cmd+L would lose it): read the text of the focused field through the macOS Accessibility API, falling back to the selection alone; in Chrome, Safari, Arc, Edge and Brave ask the browser for the address of the front tab. In Firefox and outside a browser the Context is identified by app name plus window title.
 5. POST the selection and Context with curl. The server returns the token.
 6. Replace the selection with the Redaction link.
 7. Restore the saved clipboard.
