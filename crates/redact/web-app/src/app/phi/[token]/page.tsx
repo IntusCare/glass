@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import { HttpError } from "../../../api/app";
-import { sessionActor } from "../../../server/identify";
-import { redactServer } from "../../../server/redact";
+import { HttpError } from "@/api/app";
+import { sessionActor } from "@/server/identify";
+import { redactServer } from "@/server/redact";
 import { SignInPrompt } from "../sign-in-prompt";
 import { LinkPageView } from "./link-page-view";
 

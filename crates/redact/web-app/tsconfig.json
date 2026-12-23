@@ -3,6 +3,7 @@
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "preserve",
+    "paths": { "@/*": ["./src/*"] },
     "types": ["bun", "node"],
     "allowJs": true,
     "incremental": true,

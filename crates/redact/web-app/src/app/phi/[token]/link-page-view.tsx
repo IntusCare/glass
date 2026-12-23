@@ -7,7 +7,7 @@ import {
   ERADICATION_CONFIRMATION_LENGTH,
   type FeedbackLabel,
   type LinkPage,
-} from "../../../api/app";
+} from "@/api/app";
 
 type Redaction = LinkPage["redactions"][number];
 
@@ -49,16 +49,32 @@ export function LinkPageView({ page }: { page: LinkPage }) {
   // Copying is the moment PHI leaves this page, so it is logged before the
   // clipboard is written and refused when it cannot be logged.
   async function copy(redactions: Redaction[]) {
-    const logged = await post("copies", {
+    const logged = post("copies", {
       tokens: redactions.map((r) => r.token),
+    }).then((response) => {
+      if (!response.ok) throw new Error("not logged");
     });
-    if (!logged.ok) {
-      setNotice("Could not record the copy, so nothing was copied.");
+    const text = redactions.map((r) => r.text).join("\n");
+    try {
+      if (typeof ClipboardItem === "undefined") {
+        await logged;
+        await navigator.clipboard.writeText(text);
+      } else {
+        // Safari only allows a clipboard write started inside the click, so
+        // the write starts now and its content waits for the log entry.
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/plain": logged.then(
+              () => new Blob([text], { type: "text/plain" }),
+            ),
+          }),
+        ]);
+      }
+    } catch {
+      setNotice("Could not copy. Nothing was put on the clipboard.");
+      router.refresh();
       return;
     }
-    await navigator.clipboard.writeText(
-      redactions.map((r) => r.text).join("\n"),
-    );
     setNotice(
       redactions.length === 1
         ? "Copied 1 Redaction."
@@ -307,9 +323,10 @@ function EradicateDialog({
             ? `Type the first ${ERADICATION_CONFIRMATION_LENGTH} characters of the Redaction to confirm`
             : "Type the Redaction's text to confirm"}
         </label>
-        <input
+        <textarea
           id="eradicate-confirmation"
           autoComplete="off"
+          rows={long || text.includes("\n") ? 3 : 1}
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
         />

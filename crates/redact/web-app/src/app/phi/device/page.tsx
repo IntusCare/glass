@@ -1,5 +1,5 @@
-import { sessionActor } from "../../../server/identify";
-import { redactServer } from "../../../server/redact";
+import { sessionActor } from "@/server/identify";
+import { redactServer } from "@/server/redact";
 import { SignInPrompt } from "../sign-in-prompt";
 import { ApproveDevice } from "./approve-device";
 

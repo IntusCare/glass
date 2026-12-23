@@ -1,4 +1,4 @@
-import { redactServer } from "../../server/redact";
+import { redactServer } from "@/server/redact";
 
 export const dynamic = "force-dynamic";
 

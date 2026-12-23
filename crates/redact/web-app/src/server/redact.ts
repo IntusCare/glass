@@ -16,6 +16,8 @@ export function redactServer(): Server {
   if (!server) {
     const config = loadConfig(process.env);
     const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 5 });
+    // An idle connection dropped by Postgres must not take the process down.
+    pool.on("error", (error) => console.error("postgres pool:", error.message));
     server = {
       config,
       api: createRedactApi({

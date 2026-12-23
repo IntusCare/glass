@@ -83,7 +83,8 @@ header {
 }
 
 .button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -240,7 +241,7 @@ dialog label {
   font-size: 0.9rem;
 }
 
-dialog input {
+dialog textarea {
   width: 100%;
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--line);
