@@ -550,3 +550,77 @@ describe("signing in from the hotkey", () => {
     expect((await use(second.polled.json.token)).status).toBe(401);
   });
 });
+
+describe("review fixes", () => {
+  test("a view is logged for every Redaction the page shows", async () => {
+    const context = { text: "x", address: "https://jira.example/browse/V-1" };
+    const a = await redact("Maria Lopez", context);
+    const b = await redact("03/14/1948", context);
+    const { json } = await t.call(
+      "GET",
+      `/phi/api/redactions/${b.json.token}`,
+      { as: BEN },
+    );
+    expect(json.accessLog.at(-1)).toMatchObject({
+      event: "view",
+      actor: BEN,
+      tokens: [a.json.token, b.json.token],
+    });
+  });
+
+  test("separate agent texts never share a Context", async () => {
+    const range = (text: string, as: string) =>
+      t.call("POST", "/phi/api/ranges", {
+        as,
+        body: { text, start: 0, end: 5 },
+      });
+    const first = await range("Maria fell.", ANA);
+    const second = await range("Ruth called.", BEN);
+    const page = await t.call(
+      "GET",
+      `/phi/api/redactions/${second.json.token}`,
+      { as: BEN },
+    );
+    expect(page.json.redactions.map((r: { token: string }) => r.token)).toEqual(
+      [second.json.token],
+    );
+    expect(first.json.token).not.toBe(second.json.token);
+  });
+
+  test("Eradication also removes the text kept in the Context", async () => {
+    const created = await redact("Maria Lopez", {
+      text: "Called Maria Lopez about the fall.",
+      address: "https://jira.example/browse/E-9",
+    });
+    await t.call(
+      "POST",
+      `/phi/api/redactions/${created.json.token}/eradication`,
+      { as: ANA, body: { confirmation: "Maria Lopez" } },
+    );
+    const { rows } = await t.pool.query(
+      `select c.body_enc from contexts c join redactions r on r.context_id = c.id
+       where r.token = $1`,
+      [created.json.token],
+    );
+    // An encrypted empty string has no ciphertext after the last dot.
+    expect(rows[0].body_enc.endsWith(".")).toBe(true);
+  });
+
+  test("an approved sign-in cannot be collected after it expires", async () => {
+    const started = await t.call("POST", "/phi/api/device/sign-ins");
+    await t.call(
+      "POST",
+      `/phi/api/device/sign-ins/${started.json.code}/approval`,
+      { as: ANA },
+    );
+    await t.pool.query(
+      "update device_sign_ins set created_at = now() - interval '11 minutes' where code = $1",
+      [started.json.code],
+    );
+    const polled = await t.call("POST", "/phi/api/device/tokens", {
+      body: { secret: started.json.secret },
+    });
+    expect(polled.status).toBe(404);
+    expect(polled.json.token).toBeUndefined();
+  });
+});

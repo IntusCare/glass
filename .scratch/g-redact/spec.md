@@ -75,7 +75,7 @@ The agent's model reads the raw text before calling a tool. The tools clean what
 
 - Neon Postgres. `web-app` encrypts each Redaction's text and each Context before writing; the key lives only in Vercel settings.
 - No automatic expiry.
-- Eradication (p2): any signed-in Intus user may eradicate a Redaction on the link page after typing its text (the full text up to 40 characters, the first 40 beyond that). The text is removed; the Access log remains.
+- Eradication (p2): any signed-in Intus user may eradicate a Redaction on the link page after typing its text (the full text up to 40 characters, the first 40 beyond that). The text is removed, along with the text stored in its Context; the Access log remains.
 
 ## Skill
 

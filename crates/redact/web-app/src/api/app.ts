@@ -97,8 +97,11 @@ export function createRedactApi(options: RedactApiOptions) {
     return actor;
   }
 
-  async function upsertContext(context: ContextInput): Promise<string> {
-    const identity = context.address ?? windowIdentity(context);
+  async function upsertContext(
+    context: ContextInput,
+    ownIdentity?: string,
+  ): Promise<string> {
+    const identity = ownIdentity ?? context.address ?? windowIdentity(context);
     const lookupKey = identity ? blindIndex(key, identity) : null;
     const title = context.title ?? context.app ?? "Untitled";
     const { rows } = await pool.query<{ id: string }>(
@@ -160,7 +163,19 @@ export function createRedactApi(options: RedactApiOptions) {
   /** Everything the link page shows. Logs the view. */
   async function openLink(actor: Actor, token: string): Promise<LinkPage> {
     const contextId = await contextOf(token);
-    await log(actor, "view", contextId, [token]);
+    // The page shows every Redaction of the Context, so the view covers them all.
+    const shown = await pool.query<{ token: string }>(
+      `select token from redactions
+       where context_id = $1 and (text_enc is not null or token = $2)
+       order by seq`,
+      [contextId, token],
+    );
+    await log(
+      actor,
+      "view",
+      contextId,
+      shown.rows.map((row) => row.token),
+    );
     const [context, redactions, accessLog, labels] = await Promise.all([
       pool.query<{ title_enc: string; address_enc: string | null }>(
         "select title_enc, address_enc from contexts where id = $1",
@@ -272,6 +287,11 @@ export function createRedactApi(options: RedactApiOptions) {
       [token],
     );
     if (removed.rowCount === 0) throw new HttpError(409, "already_eradicated");
+    // The Context held the same text around the link, so it goes too.
+    await pool.query("update contexts set body_enc = $2 where id = $1", [
+      contextId,
+      encrypt(key, ""),
+    ]);
     await log(actor, "eradication", contextId, [token]);
   }
 
@@ -327,10 +347,11 @@ export function createRedactApi(options: RedactApiOptions) {
     const characters = Array.from(text);
     const merged = mergeSpans(spans, characters.length);
     if (merged.length === 0) return { text, tokens: [] };
-    const contextId = await upsertContext({
-      text,
-      title: "Text from an agent",
-    });
+    // Each call is its own Context: unrelated agent texts must not share a page.
+    const contextId = await upsertContext(
+      { text, title: "Text from an agent" },
+      `agent:${randomUUID()}`,
+    );
     const tokens: string[] = [];
     let output = "";
     let cursor = 0;
@@ -350,6 +371,10 @@ export function createRedactApi(options: RedactApiOptions) {
   async function startDeviceSignIn() {
     const code = randomBytes(4).toString("hex").toUpperCase();
     const secret = randomSecret("poll");
+    // Anyone can start a sign-in, so abandoned ones are cleared as new ones arrive.
+    await pool.query(
+      "delete from device_sign_ins where created_at < now() - interval '1 day'",
+    );
     await pool.query(
       "insert into device_sign_ins (code, poll_secret_hash) values ($1, $2)",
       [code, sha256(secret)],
@@ -379,6 +404,7 @@ export function createRedactApi(options: RedactApiOptions) {
       `update device_sign_ins set consumed_at = now()
        where poll_secret_hash = $1 and consumed_at is null
          and approved_by_id is not null
+         and created_at > now() - interval '${DEVICE_SIGN_IN_MINUTES} minutes'
        returning approved_by_id, approved_by_email`,
       [sha256(secret)],
     );
