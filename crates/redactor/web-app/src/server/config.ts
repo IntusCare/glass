@@ -7,8 +7,8 @@ export type RedactConfig = {
   organizationId: string | undefined;
   /** The AuthKit domain that issues MCP access tokens, for example https://x.authkit.app. */
   authkitDomain: string | undefined;
-  redactorUrl: string | undefined;
-  redactorSecret: string | undefined;
+  censorUrl: string | undefined;
+  censorSecret: string | undefined;
   /** A stand-in signed-in user for local development. Never set in production. */
   devUser: string | undefined;
 };
@@ -57,8 +57,8 @@ export function loadConfig(env: Env): RedactConfig {
     formerBaseUrls: origins(env.REDACT_FORMER_BASE_URLS ?? ""),
     organizationId: env.REDACT_WORKOS_ORGANIZATION_ID || undefined,
     authkitDomain: env.REDACT_AUTHKIT_DOMAIN?.replace(/\/+$/, "") || undefined,
-    redactorUrl: env.REDACTOR_URL || undefined,
-    redactorSecret: env.REDACTOR_SECRET || undefined,
+    censorUrl: env.CENSOR_URL || undefined,
+    censorSecret: env.CENSOR_SECRET || undefined,
     devUser: env.REDACT_DEV_USER || undefined,
   };
 }

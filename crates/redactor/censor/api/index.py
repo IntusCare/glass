@@ -1,4 +1,4 @@
-"""The redactor: text in, spans of PHI out. It stores nothing and logs no text."""
+"""The censor: text in, spans of PHI out. It stores nothing and logs no text."""
 
 import hmac
 import logging
@@ -14,8 +14,8 @@ MEDIUM_MODEL = "en_core_web_md"
 # Presidio entity types that are not PHI on their own.
 IGNORED_ENTITIES = {"NRP"}
 
-log = logging.getLogger("redactor")
-app = FastAPI(title="redactor", docs_url=None, redoc_url=None, openapi_url=None)
+log = logging.getLogger("censor")
+app = FastAPI(title="censor", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 class DetectRequest(BaseModel):
@@ -35,7 +35,7 @@ class DetectResponse(BaseModel):
 
 
 def model_name() -> str:
-    return os.environ.get("REDACTOR_MODEL", LARGE_MODEL)
+    return os.environ.get("CENSOR_MODEL", LARGE_MODEL)
 
 
 @lru_cache(maxsize=1)
@@ -47,7 +47,7 @@ def analyzer():
     if name != LARGE_MODEL:
         log.warning(
             "Running %s, not %s: expect more missed names. "
-            "Enable Vercel Large Functions and unset REDACTOR_MODEL to use the large model.",
+            "Enable Vercel Large Functions and unset CENSOR_MODEL to use the large model.",
             name,
             LARGE_MODEL,
         )
@@ -61,7 +61,7 @@ def analyzer():
 
 
 def require_caller(authorization: str | None) -> None:
-    secret = os.environ.get("REDACTOR_SECRET", "")
+    secret = os.environ.get("CENSOR_SECRET", "")
     presented = (authorization or "").removeprefix("Bearer ")
     if not secret or not hmac.compare_digest(presented.encode(), secret.encode()):
         raise HTTPException(status_code=401, detail="unauthorized")

@@ -15,14 +15,14 @@
   "workspaces": [
     "scripts",
     "crates/skillset",
-    "crates/redact/web-app",
-    "crates/redact/mcp",
-    "crates/redact/mac-app"
+    "crates/redactor/web-app",
+    "crates/redactor/mcp",
+    "crates/redactor/mac-app"
   ],
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "redact": "bun crates/redact/mac-app/local.ts",
+    "redact": "bun crates/redactor/mac-app/local.ts",
     "typecheck": "turbo run typecheck",
     "lint": "biome check .",
     "format": "biome format --write .",

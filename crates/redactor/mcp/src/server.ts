@@ -8,8 +8,8 @@ const ERRORS: Record<string, string> = {
   sign_in_required: "Not signed in as a member of Intus.",
   invalid_range:
     "start and end must be code-point offsets inside the text, with start before end.",
-  redactor_unavailable:
-    "The redactor is unavailable, so nothing was redacted. Use redact_range on each piece of PHI instead.",
+  censor_unavailable:
+    "The censor is unavailable, so nothing was redacted. Use redact_range on each piece of PHI instead.",
 };
 
 async function run(call: CallWebApp, path: string, body: unknown) {

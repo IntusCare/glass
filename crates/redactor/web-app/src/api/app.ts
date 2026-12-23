@@ -5,7 +5,7 @@ import { blindIndex, decrypt, encrypt, randomSecret, sha256 } from "./crypto";
 /** A signed-in member of the Intus WorkOS organization. */
 export type Actor = { id: string; email: string };
 
-/** A span of detected PHI, in Unicode code points, as the redactor reports it. */
+/** A span of detected PHI, in Unicode code points, as the censor reports it. */
 export type DetectedSpan = { start: number; end: number };
 
 export type RedactApiOptions = {
@@ -19,7 +19,7 @@ export type RedactApiOptions = {
   isMember: (userId: string) => Promise<boolean>;
   /** Origins that older Redaction links were minted under and still resolve. */
   formerBaseUrls?: string[];
-  /** Asks the redactor for the PHI in a text. Throws when it is unavailable. */
+  /** Asks the censor for the PHI in a text. Throws when it is unavailable. */
   detect: (text: string) => Promise<DetectedSpan[]>;
 };
 
@@ -539,7 +539,7 @@ export function createRedactApi(options: RedactApiOptions) {
       try {
         spans = await options.detect(text);
       } catch {
-        throw new HttpError(503, "redactor_unavailable");
+        throw new HttpError(503, "censor_unavailable");
       }
       const result = await redactSpans(actor, text, spans);
       return json(201, {

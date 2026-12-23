@@ -8,11 +8,11 @@ The agent never masks or paraphrases PHI by hand. If the tools are not available
 
 Type `/eng-redact`, or the agent can reach for it automatically when it is about to write something that may hold PHI. It needs no confirmation to redact. It recovers the original only when you ask.
 
-Reach for it when you paste production data, a support ticket or a clinical note into a session and expect the agent to write about it elsewhere. To redact text yourself on a Mac, use the [Redact PHI hotkey](https://github.com/intuscare/glass/tree/main/crates/redact/mac-app) instead.
+Reach for it when you paste production data, a support ticket or a clinical note into a session and expect the agent to write about it elsewhere. To redact text yourself on a Mac, use the [Redact PHI hotkey](https://github.com/intuscare/glass/tree/main/crates/redactor/mac-app) instead.
 
 ## Prerequisites
 
-The `redact` MCP server must be connected and signed in with your Intus account. Its source is in [`crates/redact/mcp`](https://github.com/intuscare/glass/tree/main/crates/redact/mcp).
+The `redact` MCP server must be connected and signed in with your Intus account. Its source is in [`crates/redactor/mcp`](https://github.com/intuscare/glass/tree/main/crates/redactor/mcp).
 
 ## The three tools
 

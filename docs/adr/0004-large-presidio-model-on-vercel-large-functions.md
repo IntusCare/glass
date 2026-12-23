@@ -1,4 +1,4 @@
-# The redactor uses the large Presidio model on Vercel's Large Functions beta
+# The censor uses the large Presidio model on Vercel's Large Functions beta
 
 Automatic detection runs Microsoft Presidio in its own Python project on Vercel, so no vendor beyond Vercel sees PHI. We chose spaCy's large English model (`en_core_web_lg`, 425 MB) for name recall. It does not fit Vercel's standard 500 MB Python limit, so the project depends on the Large Functions public beta, and the build falls back to the medium model with a warning when the beta is unavailable.
 
@@ -10,4 +10,4 @@ Automatic detection runs Microsoft Presidio in its own Python project on Vercel,
 
 ## Consequences
 
-Only `redact clob` depends on the redactor. The hotkey and `redact range` keep working when it is down.
+Only `redact clob` depends on the censor. The hotkey and `redact range` keep working when it is down.

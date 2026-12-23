@@ -8,13 +8,13 @@ PHI ends up in Slack, Jira, PRs, and agent output. People need a fast way to rep
 
 ## Solution
 
-A new crate, `crates/redact`, with four parts, plus a skill in `crates/skillset`. Vocabulary is in the root `GLOSSARY.md` (PHI redaction). Decisions with trade-offs are in `docs/adr/0001` to `0004`.
+A new crate, `crates/redactor`, with four parts, plus a skill in `crates/skillset`. Vocabulary is in the root `GLOSSARY.md` (PHI redaction). Decisions with trade-offs are in `docs/adr/0001` to `0004`.
 
 | Part | What it is | Runs on |
 | --- | --- | --- |
 | `web-app` | Next.js: link page, HTTP API, sign-in (WorkOS AuthKit), Supabase Postgres | Vercel |
 | `mcp` | MCP server exposing the tools; calls the `web-app` HTTP API | Vercel, own project |
-| `redactor` | Python, Microsoft Presidio with `en_core_web_lg`; text in, spans out | Vercel, own project |
+| `censor` | Python, Microsoft Presidio with `en_core_web_lg`; text in, spans out | Vercel, own project |
 | `mac-app` | Raycast Script Command (one AppleScript file) and a setup script | The user's Mac |
 
 The `apps/*` and `packages/*` rule in `AGENTS.md` is removed as part of this work.
@@ -58,13 +58,13 @@ A setup script installs Homebrew if missing, installs Raycast with Homebrew if m
 Agents sign in with the MCP OAuth flow backed by WorkOS, so every call is tied to a named person. No shared key.
 
 - `redact range`: takes the full text plus a start and end position, stores the rest as Context, returns the text with the Redaction link in place.
-- `redact clob`: sends the text to the `redactor`, redacts every span it finds, returns the text with links in place.
+- `redact clob`: sends the text to the `censor`, redacts every span it finds, returns the text with links in place.
 - `recover clob`: Recovery. Replaces Redaction links with their text for any signed-in Intus user's agent, logged per Redaction.
 - Dematerialization is not an MCP tool.
 
 The agent's model reads the raw text before calling a tool. The tools clean what an agent writes out; they do not hide PHI from the agent.
 
-## Redactor
+## Censor
 
 - Accepts calls only from `web-app`, authenticated by a shared secret held in both Vercel projects.
 - Stores nothing and does not log text.
@@ -84,11 +84,11 @@ The agent's model reads the raw text before calling a tool. The tools clean what
 ## Blocked on Intus
 
 - Signed BAAs with Vercel and Supabase. Until then the deployment holds synthetic text only, and the server refuses production mode without a setting that says the BAAs are in place.
-- Vercel Large Functions enabled for the `redactor` project.
+- Vercel Large Functions enabled for the `censor` project.
 - DNS record for `apps.intus.care`.
 
 ## Unverified
 
 - Whether Raycast's hotkey beats a browser's Cmd+Shift+R. Not tested on a Mac.
-- Vercel cold-start time for the `redactor`. Local measurement on one core: about 4 s cold, 25 ms warm for a paragraph.
+- Vercel cold-start time for the `censor`. Local measurement on one core: about 4 s cold, 25 ms warm for a paragraph.
 - Whether the Intus Vercel account is eligible for Large Functions.

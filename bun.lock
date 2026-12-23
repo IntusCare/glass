@@ -10,7 +10,7 @@
         "typescript": "7.0.2",
       },
     },
-    "crates/redact/mac-app": {
+    "crates/redactor/mac-app": {
       "name": "@glass/redact-mac-app",
       "version": "0.0.0",
       "dependencies": {
@@ -21,7 +21,7 @@
         "@types/node": "22.20.4",
       },
     },
-    "crates/redact/mcp": {
+    "crates/redactor/mcp": {
       "name": "@glass/redact-mcp",
       "version": "0.0.0",
       "dependencies": {
@@ -34,7 +34,7 @@
         "@types/node": "22.20.4",
       },
     },
-    "crates/redact/web-app": {
+    "crates/redactor/web-app": {
       "name": "@glass/redact-web-app",
       "version": "0.0.0",
       "dependencies": {
@@ -101,11 +101,11 @@
 
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
-    "@glass/redact-mac-app": ["@glass/redact-mac-app@workspace:crates/redact/mac-app"],
+    "@glass/redact-mac-app": ["@glass/redact-mac-app@workspace:crates/redactor/mac-app"],
 
-    "@glass/redact-mcp": ["@glass/redact-mcp@workspace:crates/redact/mcp"],
+    "@glass/redact-mcp": ["@glass/redact-mcp@workspace:crates/redactor/mcp"],
 
-    "@glass/redact-web-app": ["@glass/redact-web-app@workspace:crates/redact/web-app"],
+    "@glass/redact-web-app": ["@glass/redact-web-app@workspace:crates/redactor/web-app"],
 
     "@glass/scripts": ["@glass/scripts@workspace:scripts"],
 

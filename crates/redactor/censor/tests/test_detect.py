@@ -11,7 +11,7 @@ TEXT = "Patient Maria Lopez can be reached at 916-555-0142 or mlopez48@example.c
 
 @pytest.fixture()
 def client(monkeypatch):
-    monkeypatch.setenv("REDACTOR_SECRET", SECRET)
+    monkeypatch.setenv("CENSOR_SECRET", SECRET)
     return TestClient(index.app)
 
 
@@ -42,7 +42,7 @@ def test_refuses_a_caller_without_the_shared_secret(client):
 
 
 def test_refuses_everyone_when_no_secret_is_configured(client, monkeypatch):
-    monkeypatch.delenv("REDACTOR_SECRET")
+    monkeypatch.delenv("CENSOR_SECRET")
     assert detect(client, TEXT, secret="").status_code == 401
 
 

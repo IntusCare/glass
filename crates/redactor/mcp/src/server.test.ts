@@ -10,12 +10,12 @@ const NOTE = "Called Maria Lopez about the fall. DOB 03/14/1948.";
 const LINK = /https:\/\/redact\.test\/phi\/[0-9a-f-]{36}/g;
 
 let web: TestApi;
-let redactorDown = false;
+let censorDown = false;
 
 beforeAll(async () => {
   web = await createTestApi({
     detect: async (text) => {
-      if (redactorDown) throw new Error("down");
+      if (censorDown) throw new Error("down");
       return ["Maria Lopez", "03/14/1948"]
         .map((phi) => ({
           start: text.indexOf(phi),
@@ -124,9 +124,9 @@ describe("redact tools", () => {
     ).toHaveLength(2);
   });
 
-  test("when the redactor is down only redact clob fails", async () => {
+  test("when the censor is down only redact clob fails", async () => {
     const client = await clientAs("ana@intus.care");
-    redactorDown = true;
+    censorDown = true;
     try {
       const clob = await tool(client, "redact_clob", { text: NOTE });
       expect(clob.isError).toBe(true);
@@ -140,7 +140,7 @@ describe("redact tools", () => {
       });
       expect(range.isError).toBeFalsy();
     } finally {
-      redactorDown = false;
+      censorDown = false;
     }
   });
 

@@ -1,3 +1,16 @@
 [tools]
 bun = "1.4.0"
 node = "24.22.0"
+
+[tasks.redact]
+description = "Run PHI redaction on this machine: Postgres, web app, censor, MCP server and the WorkOS emulator"
+run = "bun install && bun run redact"
+
+[tasks."redact:hotkey"]
+description = "Install the Cmd+Shift+R Redact PHI hotkey (macOS, Raycast) pointed at the local web app"
+dir = "crates/redactor/mac-app"
+run = "bun run setup http://localhost:3210"
+
+[tasks."redact:check"]
+description = "Create the test database if missing, then run every check"
+run = "createdb redact_test 2>/dev/null; bun run check"

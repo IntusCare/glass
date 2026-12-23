@@ -376,7 +376,7 @@ describe("redacting a range", () => {
 });
 
 describe("redacting a clob", () => {
-  test("replaces every span the redactor finds, under one Context", async () => {
+  test("replaces every span the censor finds, under one Context", async () => {
     const text = "😀 Maria Lopez, DOB 03/14/1948, called.";
     const found = await createTestApi({
       detect: async (sent) => {
@@ -422,7 +422,7 @@ describe("redacting a clob", () => {
     expect(json).toEqual({ text: "Nothing here.", links: [] });
   });
 
-  test("fails clearly when the redactor is down, and nothing else does", async () => {
+  test("fails clearly when the censor is down, and nothing else does", async () => {
     const down = await createTestApi({
       detect: async () => {
         throw new Error("connect ECONNREFUSED");
@@ -434,7 +434,7 @@ describe("redacting a clob", () => {
         body: { text: "Maria Lopez" },
       });
       expect(clob.status).toBe(503);
-      expect(clob.json).toEqual({ error: "redactor_unavailable" });
+      expect(clob.json).toEqual({ error: "censor_unavailable" });
       const manual = await down.call("POST", "/phi", {
         as: ANA,
         body: { text: "Maria Lopez", context: { text: "x" } },

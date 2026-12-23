@@ -7,16 +7,16 @@ do not use real PHI. Synthetic text only.
 ## Repo and branch
 
 - Repo: IntusCare/glass, branch `devin/1798028111-g-redact-spec` (PR #20).
-- Code lives in `crates/redact`: `web-app` (Next.js), `mcp`, `redactor` (Python, Presidio), `mac-app`.
+- Code lives in `crates/redactor`: `web-app` (Next.js), `mcp`, `censor` (Python, Presidio), `mac-app`.
 - Read `.scratch/g-redact/spec.md`, `docs/engineering/redact.md` and
-  `crates/redact/web-app/.env.example` before changing anything. Take every setting name
+  `crates/redactor/web-app/.env.example` before changing anything. Take every setting name
   from `.env.example` and `src/server/config.ts`; do not guess names.
 - Use Bun for installs and scripts. Follow `AGENTS.md`.
 
 ## 1. Neon
 
 - In the Neon console, create a project named "glass" in an AWS US East region, Postgres 17.
-- Copy the pooled connection string. Put it only in `crates/redact/web-app/.env.local`
+- Copy the pooled connection string. Put it only in `crates/redactor/web-app/.env.local`
   (git-ignored). Never commit it or paste it into chat, a PR or a log.
 - Apply the web-app schema to the Neon database the way the repo does it for tests.
   Confirm the tables exist.
@@ -25,8 +25,8 @@ do not use real PHI. Synthetic text only.
 
 - Team: "Intus Care". Project: "glass". Both already exist.
 - The project is currently connected to no Git repository. Leave it that way for now.
-- Set the project's Root Directory to `crates/redact/web-app` and framework to Next.js.
-- Run `vercel link` from `crates/redact/web-app` against that team and project.
+- Set the project's Root Directory to `crates/redactor/web-app` and framework to Next.js.
+- Run `vercel link` from `crates/redactor/web-app` against that team and project.
 - Add the same settings as `.env.local` to the project's Development environment only,
   then check `vercel env pull` reproduces a working `.env.local`.
 - Do not run `vercel deploy`, do not add Production settings, do not add a domain.
@@ -36,9 +36,9 @@ do not use real PHI. Synthetic text only.
 - Generate a fresh encryption key and any other secrets locally; keep them in `.env.local`.
 - Use the local sign-in stand-in (the dev user setting in `config.ts`) instead of WorkOS.
   Do not set the BAA flag; that is for production only.
-- Start the redactor locally with the small spaCy model and a shared secret, and point
+- Start the censor locally with the small spaCy model and a shared secret, and point
   the web-app at it.
-- Start the web-app with `bun run dev` in `crates/redact/web-app`.
+- Start the web-app with `bun run dev` in `crates/redactor/web-app`.
 - Start the mcp server pointed at the local web-app.
 
 ## 4. Prove it works, with synthetic text

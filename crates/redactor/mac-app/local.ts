@@ -5,12 +5,12 @@ import { $, fs } from "zx";
 
 const REDACT = path.resolve(import.meta.dir, "..");
 const WEB_APP = path.join(REDACT, "web-app");
-const REDACTOR = path.join(REDACT, "redactor");
+const CENSOR = path.join(REDACT, "censor");
 const MCP = path.join(REDACT, "mcp");
 const ENV_FILE = path.join(WEB_APP, ".env.local");
 const POSTGRES = "postgresql@17";
 const PYTHON = "python@3.12";
-const PORTS = { webApp: 3210, redactor: 3211, mcp: 3212, workos: 4100 };
+const PORTS = { webApp: 3210, censor: 3211, mcp: 3212, workos: 4100 };
 const WORKOS_CLIENT_ID = "client_local_redact";
 const WORKOS_ORGANIZATION_ID = "org_local_intus";
 
@@ -29,8 +29,8 @@ export function localEnv(): string {
     `WORKOS_COOKIE_PASSWORD=${randomBytes(32).toString("hex")}`,
     `NEXT_PUBLIC_WORKOS_REDIRECT_URI=http://localhost:${PORTS.webApp}/phi/callback`,
     `REDACT_WORKOS_ORGANIZATION_ID=${WORKOS_ORGANIZATION_ID}`,
-    `REDACTOR_URL=http://localhost:${PORTS.redactor}`,
-    `REDACTOR_SECRET=${randomBytes(24).toString("hex")}`,
+    `CENSOR_URL=http://localhost:${PORTS.censor}`,
+    `CENSOR_SECRET=${randomBytes(24).toString("hex")}`,
     "",
   ].join("\n");
 }
@@ -92,9 +92,9 @@ async function ensureDatabase(databaseUrl: string): Promise<void> {
   if (exists.stdout.trim() !== "1") await $`${bin}createdb ${name}`;
 }
 
-/** Builds the redactor's Python environment with the small Presidio model. */
-async function ensureRedactor(): Promise<string> {
-  const venv = path.join(REDACTOR, ".venv");
+/** Builds the censor's Python environment with the small Presidio model. */
+async function ensureCensor(): Promise<string> {
+  const venv = path.join(CENSOR, ".venv");
   const uvicorn = path.join(venv, "bin", "uvicorn");
   if (await fs.pathExists(uvicorn)) return uvicorn;
   const python =
@@ -105,7 +105,7 @@ async function ensureRedactor(): Promise<string> {
   await $`${python} -m venv ${venv}`;
   await $({
     stdio: "inherit",
-    cwd: REDACTOR,
+    cwd: CENSOR,
   })`${venv}/bin/pip install -q -r requirements-dev.txt`;
   return uvicorn;
 }
@@ -124,7 +124,7 @@ if (import.meta.main) {
 
   await ensureDatabase(env.DATABASE_URL);
   await $({ cwd: WEB_APP, env })`bun run migrate`;
-  const uvicorn = await ensureRedactor();
+  const uvicorn = await ensureCensor();
 
   const run = $({ stdio: "inherit", env });
   const parts = [
@@ -134,9 +134,9 @@ if (import.meta.main) {
     })`bun x workos-emulate --port ${PORTS.workos} --seed workos-emulate.config.yaml --interactive-password`,
     run({ cwd: WEB_APP })`bun run dev`,
     run({
-      cwd: REDACTOR,
-      env: { ...env, REDACTOR_MODEL: "en_core_web_sm" },
-    })`${uvicorn} api.index:app --port ${PORTS.redactor}`,
+      cwd: CENSOR,
+      env: { ...env, CENSOR_MODEL: "en_core_web_sm" },
+    })`${uvicorn} api.index:app --port ${PORTS.censor}`,
     run({
       cwd: MCP,
       env: { ...env, PORT: String(PORTS.mcp) },

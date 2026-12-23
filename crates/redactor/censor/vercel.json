@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "pip install -r ${REDACTOR_REQUIREMENTS:-requirements.txt}",
+  "installCommand": "pip install -r ${CENSOR_REQUIREMENTS:-requirements.txt}",
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
   "functions": { "api/index.py": { "memory": 2048, "maxDuration": 60 } }
 }

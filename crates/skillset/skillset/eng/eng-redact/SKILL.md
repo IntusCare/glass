@@ -17,7 +17,7 @@ The tools live on the `redact` MCP server. If it is not connected, stop and tell
    - A longer text with PHI scattered through it: call `redact_clob`. It finds PHI automatically and can miss some, so read the result and use `redact_range` on anything it left.
 3. Write the returned text, with its links, to the shared place. Nothing else.
 
-If `redact_clob` reports that the redactor is unavailable, use `redact_range` on each piece. If a tool fails for any other reason, do not write the text; tell the user what failed.
+If `redact_clob` reports that the censor is unavailable, use `redact_range` on each piece. If a tool fails for any other reason, do not write the text; tell the user what failed.
 
 Synthetic data you made up for a test or example is not PHI and needs no redaction.
 
