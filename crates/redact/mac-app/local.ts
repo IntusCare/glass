@@ -144,8 +144,20 @@ Sign in:   ana@intus.care / test1234 (WorkOS emulator on port ${PORTS.workos})
 Nothing here calls an outside service.
 Press Ctrl+C to stop.
 `);
-  process.on("SIGINT", () => {
+  const stop = () => {
     for (const part of parts) part.kill("SIGINT").catch(() => {});
+  };
+  let interrupted = false;
+  process.on("SIGINT", () => {
+    interrupted = true;
+    stop();
   });
+  // The parts only make sense together, so one stopping stops them all.
+  await Promise.race(parts.map((part) => part.nothrow()));
+  stop();
   await Promise.allSettled(parts);
+  if (!interrupted) {
+    console.error("A part stopped, so the rest were stopped too. See above.");
+    process.exit(1);
+  }
 }
