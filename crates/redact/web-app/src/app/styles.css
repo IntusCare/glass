@@ -1,0 +1,260 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#1b1f24, #e8eaed);
+  --muted: light-dark(#5b6470, #a3abb5);
+  --paper: light-dark(#fbfaf8, #16181b);
+  --panel: light-dark(#ffffff, #1e2125);
+  --line: light-dark(#dcd9d3, #33373d);
+  --accent: light-dark(#0b5cab, #7db7ff);
+  --accent-ink: light-dark(#ffffff, #0b1622);
+  --mark: light-dark(#fff4c2, #4a3f12);
+  --danger: light-dark(#a4262c, #ff9a9f);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+main {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+}
+
+h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.sign-in {
+  max-width: 26rem;
+  padding-top: 20vh;
+}
+
+.code {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.08em;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.actions,
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.button.quiet {
+  border-color: transparent;
+  background: none;
+  color: var(--accent);
+  padding-inline: 0.4rem;
+}
+
+.button.danger {
+  color: var(--danger);
+}
+
+.notice {
+  min-height: 1.5rem;
+  margin: 0.75rem 0;
+  color: var(--muted);
+}
+
+.context {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px 8px 0 0;
+  background: var(--panel);
+}
+
+.context-title {
+  display: block;
+  font-weight: 600;
+}
+
+.context-address {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.2rem;
+  flex: none;
+}
+
+.redactions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+
+.redactions > li {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0.75rem 0.75rem 2.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.redactions > li:first-child {
+  border-top: 0;
+}
+
+.redactions > li.opened {
+  background: var(--mark);
+}
+
+.redaction-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.redaction-text {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.eradicated {
+  margin: 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.meta {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.labels {
+  margin: 0 0 0.5rem;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+}
+
+.access-log {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.access-log th,
+.access-log td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.access-log th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+dialog h2 {
+  margin-top: 0;
+}
+
+dialog label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+}
+
+dialog input {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+dialog .actions {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+[role="alert"] {
+  color: var(--danger);
+}
