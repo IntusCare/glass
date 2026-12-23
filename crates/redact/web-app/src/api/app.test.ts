@@ -554,14 +554,16 @@ describe("review fixes", () => {
   test("reloading the page soon after does not log a second view", async () => {
     const created = await redact("Maria Lopez", {
       text: "x",
-      address: "https://jira.example/browse/R-1",
+      address: "https://jira.example/browse/RELOAD-1",
     });
     const open = () =>
       t.call("GET", `/phi/api/redactions/${created.json.token}`, { as: ANA });
     await open();
     expect((await open()).json.accessLog).toHaveLength(1);
 
-    await t.pool.query("update access_log set at = at - interval '6 minutes'");
+    await t.pool.query(
+      "update access_log set at = at - interval '6 minutes' where event = 'view'",
+    );
     expect((await open()).json.accessLog).toHaveLength(2);
   });
 
