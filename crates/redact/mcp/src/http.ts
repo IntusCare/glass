@@ -29,30 +29,36 @@ export function createMcpHandler(options: McpHttpOptions) {
       });
     }
 
-    const authorization = request.headers.get("authorization") ?? "";
-    if (!authorization.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "unauthorized" }), {
+    const signIn = () =>
+      new Response(JSON.stringify({ error: "unauthorized" }), {
         status: 401,
         headers: {
           "content-type": "application/json",
-          "www-authenticate": `Bearer error="unauthorized", resource_metadata="${url.origin}${METADATA_PATH}"`,
+          "www-authenticate": `Bearer error="invalid_token", resource_metadata="${url.origin}${METADATA_PATH}"`,
         },
       });
-    }
+    const authorization = request.headers.get("authorization") ?? "";
+    if (!authorization.startsWith("Bearer ")) return signIn();
 
-    const server = createRedactMcp((path, body) =>
-      send(`${options.webAppUrl}/phi/api/${path}`, {
+    let refused = false;
+    const server = createRedactMcp(async (path, body) => {
+      const response = await send(`${options.webAppUrl}/phi/api/${path}`, {
         method: "POST",
         headers: { authorization, "content-type": "application/json" },
         body: JSON.stringify(body),
-      }),
-    );
+      });
+      if (response.status === 401) refused = true;
+      return response;
+    });
     // Stateless: each request gets its own server, so no session can outlive
     // the token that opened it.
     const transport = new WebStandardStreamableHTTPServerTransport({
       enableJsonResponse: true,
     });
     await server.connect(transport);
-    return transport.handleRequest(request);
+    const response = await transport.handleRequest(request);
+    // An expired or revoked token must surface as HTTP 401, which is what
+    // makes the client refresh it; a tool error would not.
+    return refused ? signIn() : response;
   };
 }

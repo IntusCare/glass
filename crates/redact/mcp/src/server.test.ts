@@ -184,6 +184,30 @@ describe("MCP endpoint", () => {
     ]);
   });
 
+  test("answers 401 when the web-app no longer accepts the token", async () => {
+    const call = (id: number, method: string, params: object) =>
+      handle(
+        new Request("https://mcp.test/mcp", {
+          method: "POST",
+          headers: {
+            // An empty user: the web-app refuses it, as it would an expired token.
+            authorization: "Bearer ",
+            "content-type": "application/json",
+            accept: "application/json, text/event-stream",
+          },
+          body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+        }),
+      );
+    const response = await call(1, "tools/call", {
+      name: "recover_clob",
+      arguments: { text: NOTE },
+    });
+    expect(response.status).toBe(401);
+    expect(response.headers.get("www-authenticate")).toContain(
+      "resource_metadata",
+    );
+  });
+
   test("acts as the user whose token it was given", async () => {
     const client = new Client({ name: "test", version: "0" });
     await client.connect(
