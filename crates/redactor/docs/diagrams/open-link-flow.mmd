@@ -1,0 +1,19 @@
+sequenceDiagram
+  actor U as Intus staff
+  participant B as Browser
+  participant W as web-app
+  participant O as WorkOS
+  participant D as Postgres
+  U->>B: Open /phi/TOKEN
+  B->>W: GET /phi/TOKEN
+  W->>O: Signed in and a member of Intus?
+  O-->>W: Yes
+  W->>D: Read the Context and its Redactions
+  W->>D: Access log: view
+  W-->>B: Link page with the decrypted text
+  U->>B: Copy checked
+  B->>W: POST /phi/api/copies
+  W->>D: Access log: copy
+  U->>B: Type the text, press Dematerialize
+  B->>W: POST /phi/api/redactions/TOKEN/dematerialization
+  W->>D: Erase the text, Access log: dematerialization

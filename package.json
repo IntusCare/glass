@@ -13,14 +13,16 @@
     "node": ">=24.22.0"
   },
   "workspaces": [
-    "apps/*",
-    "packages/*",
     "scripts",
-    "crates/skillset"
+    "crates/skillset",
+    "crates/redactor/web-app",
+    "crates/redactor/mcp",
+    "crates/redactor/mac-app"
   ],
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "redact": "bun crates/redactor/mac-app/local.ts",
     "typecheck": "turbo run typecheck",
     "lint": "biome check .",
     "format": "biome format --write .",

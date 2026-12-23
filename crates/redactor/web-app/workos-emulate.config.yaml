@@ -1,0 +1,43 @@
+# Seed data for the local WorkOS emulator (@workos/emulate), a stand-in for
+# api.workos.com that `bun run redact` starts on port 4100. Sign-in then
+# runs through the real AuthKit flow with no internet. Storage is in memory and
+# is rebuilt from this file at each start.
+#
+# Every login below uses the local password: test1234
+
+organizations:
+  - id: org_local_intus
+    name: Intus
+    domains:
+      - domain: intus.care
+        state: verified
+    memberships:
+      - email: ana@intus.care
+        role: member
+      - email: ben@intus.care
+        role: member
+
+users:
+  - id: user_local_ana
+    email: ana@intus.care
+    first_name: Ana
+    last_name: Reader
+    password: test1234
+    email_verified: true
+  - id: user_local_ben
+    email: ben@intus.care
+    first_name: Ben
+    last_name: Reader
+    password: test1234
+    email_verified: true
+  # Signs in, but belongs to no organization, so the app must refuse them.
+  - id: user_local_outsider
+    email: outsider@example.com
+    first_name: Olive
+    last_name: Outsider
+    password: test1234
+    email_verified: true
+
+roles:
+  - slug: member
+    name: Member

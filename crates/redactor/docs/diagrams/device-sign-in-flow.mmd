@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor U as User
+  participant R as Raycast script
+  participant B as Browser
+  participant W as web-app
+  participant K as macOS Keychain
+  R->>W: POST /phi/api/device/sign-ins
+  W-->>R: Code, poll secret, approval address
+  R->>B: Open /phi/device?code=...
+  R->>U: Notification with the code
+  B->>W: Sign in through WorkOS AuthKit
+  U->>B: Check the code matches, approve
+  B->>W: POST .../sign-ins/CODE/approval
+  loop Until approved, up to 10 minutes
+    R->>W: POST /phi/api/device/tokens with poll secret
+  end
+  W-->>R: Device token, valid 90 days
+  R->>K: Store the token
