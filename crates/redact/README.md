@@ -8,7 +8,7 @@ One command sets up and starts everything. It needs the internet the first time 
 
 ```sh
 bun install
-bun run redact.local
+bun run redact
 ```
 
 It starts:

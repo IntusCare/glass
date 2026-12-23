@@ -1,5 +1,5 @@
 # Seed data for the local WorkOS emulator (@workos/emulate), a stand-in for
-# api.workos.com that `bun run redact.local` starts on port 4100. Sign-in then
+# api.workos.com that `bun run redact` starts on port 4100. Sign-in then
 # runs through the real AuthKit flow with no internet. Storage is in memory and
 # is rebuilt from this file at each start.
 #
