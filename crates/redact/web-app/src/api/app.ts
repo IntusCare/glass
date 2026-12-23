@@ -34,6 +34,7 @@ export const FEEDBACK_LABELS = ["not_phi", "should_be_automatic"] as const;
 export type FeedbackLabel = (typeof FEEDBACK_LABELS)[number];
 
 /** How much of a Redaction a reader must type to eradicate it. */
+const VIEW_WINDOW_MINUTES = 5;
 export const ERADICATION_CONFIRMATION_LENGTH = 40;
 
 export type LinkPage = {
@@ -170,12 +171,22 @@ export function createRedactApi(options: RedactApiOptions) {
        order by seq`,
       [contextId, token],
     );
-    await log(
-      actor,
-      "view",
-      contextId,
-      shown.rows.map((row) => row.token),
+    // The page reloads itself after each action; that is the same viewing, so
+    // a view by the same reader within a few minutes is logged once.
+    const recent = await pool.query(
+      `select 1 from access_log
+       where context_id = $1 and actor_id = $2 and event = 'view'
+         and at > now() - interval '${VIEW_WINDOW_MINUTES} minutes' limit 1`,
+      [contextId, actor.id],
     );
+    if (recent.rowCount === 0) {
+      await log(
+        actor,
+        "view",
+        contextId,
+        shown.rows.map((row) => row.token),
+      );
+    }
     const [context, redactions, accessLog, labels] = await Promise.all([
       pool.query<{ title_enc: string; address_enc: string | null }>(
         "select title_enc, address_enc from contexts where id = $1",

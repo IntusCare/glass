@@ -233,7 +233,6 @@ describe("Eradication", () => {
     ).toEqual([
       ["view", ANA],
       ["eradication", BEN],
-      ["view", ANA],
     ]);
     const stored = await t.pool.query(
       "select text_enc from redactions where token = $1",
@@ -552,6 +551,20 @@ describe("signing in from the hotkey", () => {
 });
 
 describe("review fixes", () => {
+  test("reloading the page soon after does not log a second view", async () => {
+    const created = await redact("Maria Lopez", {
+      text: "x",
+      address: "https://jira.example/browse/R-1",
+    });
+    const open = () =>
+      t.call("GET", `/phi/api/redactions/${created.json.token}`, { as: ANA });
+    await open();
+    expect((await open()).json.accessLog).toHaveLength(1);
+
+    await t.pool.query("update access_log set at = at - interval '6 minutes'");
+    expect((await open()).json.accessLog).toHaveLength(2);
+  });
+
   test("a view is logged for every Redaction the page shows", async () => {
     const context = { text: "x", address: "https://jira.example/browse/V-1" };
     const a = await redact("Maria Lopez", context);
