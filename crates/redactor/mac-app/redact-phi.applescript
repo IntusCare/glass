@@ -91,7 +91,7 @@ end copySelection
 
 on frontWindowTitle(appName)
 	try
-		tell application "System Events" to return (name of front window of application process appName) as text
+		tell application "System Events" to return (name of (first window of application process appName whose value of attribute "AXMain" is true)) as text
 	on error
 		return ""
 	end try
