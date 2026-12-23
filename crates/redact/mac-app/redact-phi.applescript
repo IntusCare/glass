@@ -56,11 +56,11 @@ on redact()
 	set body to current application's NSDictionary's dictionaryWithObjects:{selection, context} forKeys:{"text", "context"}
 
 	set token to storedToken()
-	if token is "" then set token to signIn()
+	if token is "" then set token to signIn(appName)
 	set reply to send("/phi", body, token)
 	if (status of reply) is 401 then
 		-- The stored token expired or was revoked.
-		set token to signIn()
+		set token to signIn(appName)
 		set reply to send("/phi", body, token)
 	end if
 	if (status of reply) is not 201 then error "Could not redact (server said " & (status of reply) & "). Nothing was changed."
@@ -171,12 +171,16 @@ on storedToken()
 	end try
 end storedToken
 
+-- The command goes to `security -i` on standard input, so the token never
+-- appears in the process list.
 on storeToken(token)
-	do shell script "/usr/bin/security add-generic-password -U -s " & quoted form of keychainService & " -a " & quoted form of baseUrl() & " -w " & quoted form of token
+	set command to "add-generic-password -U -s \"" & keychainService & "\" -a \"" & baseUrl() & "\" -w \"" & token & "\"" & linefeed
+	set outcome to pipeTo("/usr/bin/security", {"-i"}, command)
+	if (exitStatus of outcome) is not 0 then error "Could not save the sign-in to the Keychain."
 end storeToken
 
 -- Opens the sign-in page with a one-time code, then waits for the browser to approve it.
-on signIn()
+on signIn(appName)
 	set started to send("/phi/api/device/sign-ins", missing value, "")
 	if (status of started) is not 201 then error "Could not start sign-in. Nothing was changed."
 	set secret to ((json of started)'s objectForKey:"secret")
@@ -192,6 +196,10 @@ on signIn()
 		if (status of reply) is 200 then
 			set token to ((json of reply)'s objectForKey:"token") as text
 			storeToken(token)
+			-- Sign-in left the browser in front. The link must be pasted over the
+			-- selection, which is still in the app the hotkey was pressed in.
+			tell application appName to activate
+			delay 0.6
 			return token
 		else if (status of reply) is not 202 then
 			exit repeat
@@ -221,21 +229,9 @@ on send(path, body, token)
 		set config to config & "header = \"Content-Type: application/json\"" & linefeed & "data-binary = \"" & (jsonText as text) & "\"" & linefeed
 	end if
 
-	set task to current application's NSTask's new()
-	task's setLaunchPath:"/usr/bin/curl"
-	task's setArguments:{"--config", "-"}
-	set inPipe to current application's NSPipe's pipe()
-	set outPipe to current application's NSPipe's pipe()
-	task's setStandardInput:inPipe
-	task's setStandardOutput:outPipe
-	task's setStandardError:(current application's NSFileHandle's fileHandleWithNullDevice())
-	task's |launch|()
-	set configData to (current application's NSString's stringWithString:config)'s dataUsingEncoding:(current application's NSUTF8StringEncoding)
-	inPipe's fileHandleForWriting()'s writeData:configData
-	inPipe's fileHandleForWriting()'s closeFile()
-	set outData to outPipe's fileHandleForReading()'s readDataToEndOfFile()
-	task's waitUntilExit()
-	if (task's terminationStatus()) is not 0 then error "The redaction server could not be reached. Nothing was changed."
+	set outcome to pipeTo("/usr/bin/curl", {"--config", "-"}, config)
+	if (exitStatus of outcome) is not 0 then error "The redaction server could not be reached. Nothing was changed."
+	set outData to output of outcome
 
 	set output to (current application's NSString's alloc()'s initWithData:outData encoding:(current application's NSUTF8StringEncoding))
 	set split to output's rangeOfString:linefeed options:(current application's NSBackwardsSearch)
@@ -245,6 +241,25 @@ on send(path, body, token)
 	if parsed is missing value then set parsed to current application's NSDictionary's dictionary()
 	return {status:statusCode, json:parsed}
 end send
+
+-- Runs a program with the given text on its standard input.
+on pipeTo(launchPath, arguments, input)
+	set task to current application's NSTask's new()
+	task's setLaunchPath:launchPath
+	task's setArguments:arguments
+	set inPipe to current application's NSPipe's pipe()
+	set outPipe to current application's NSPipe's pipe()
+	task's setStandardInput:inPipe
+	task's setStandardOutput:outPipe
+	task's setStandardError:(current application's NSFileHandle's fileHandleWithNullDevice())
+	task's |launch|()
+	set inputData to (current application's NSString's stringWithString:input)'s dataUsingEncoding:(current application's NSUTF8StringEncoding)
+	inPipe's fileHandleForWriting()'s writeData:inputData
+	inPipe's fileHandleForWriting()'s closeFile()
+	set outData to outPipe's fileHandleForReading()'s readDataToEndOfFile()
+	task's waitUntilExit()
+	return {exitStatus:(task's terminationStatus()) as integer, output:outData}
+end pipeTo
 
 on notify(message)
 	display notification message with title "Redact PHI"
