@@ -35,6 +35,7 @@ export async function createTestApi(overrides: Partial<RedactApiOptions> = {}) {
       const email = request.headers.get("x-test-user");
       return email ? actorFor(email) : null;
     },
+    isMember: async () => true,
     detect: async () => [],
     ...overrides,
   });

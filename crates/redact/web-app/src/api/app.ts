@@ -15,6 +15,8 @@ export type RedactApiOptions = {
   baseUrl: string;
   /** Resolves the WorkOS user behind a request, or null. */
   identify: (request: Request) => Promise<Actor | null>;
+  /** Whether the user still belongs to Intus; asked each time a device token is used. */
+  isMember: (userId: string) => Promise<boolean>;
   /** Origins that older Redaction links were minted under and still resolve. */
   formerBaseUrls?: string[];
   /** Asks the redactor for the PHI in a text. Throws when it is unavailable. */
@@ -86,7 +88,8 @@ export function createRedactApi(options: RedactApiOptions) {
        where token_hash = $1 and revoked_at is null and expires_at > now()`,
       [sha256(token)],
     );
-    return rows[0] ? { id: rows[0].user_id, email: rows[0].user_email } : null;
+    if (!rows[0] || !(await options.isMember(rows[0].user_id))) return null;
+    return { id: rows[0].user_id, email: rows[0].user_email };
   }
 
   async function requireActor(request: Request): Promise<Actor> {

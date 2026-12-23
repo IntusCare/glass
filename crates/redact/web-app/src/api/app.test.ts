@@ -527,6 +527,32 @@ describe("signing in from the hotkey", () => {
     expect(late.status).toBe(404);
   });
 
+  test("stops accepting a token once its owner leaves Intus", async () => {
+    let member = true;
+    const leaving = await createTestApi({ isMember: async () => member });
+    try {
+      const started = await leaving.call("POST", "/phi/api/device/sign-ins");
+      await leaving.call(
+        "POST",
+        `/phi/api/device/sign-ins/${started.json.code}/approval`,
+        { as: ANA },
+      );
+      const polled = await leaving.call("POST", "/phi/api/device/tokens", {
+        body: { secret: started.json.secret },
+      });
+      const use = () =>
+        leaving.call("POST", "/phi", {
+          bearer: polled.json.token,
+          body: { text: "Maria Lopez", context: { text: "x" } },
+        });
+      expect((await use()).status).toBe(201);
+      member = false;
+      expect((await use()).status).toBe(401);
+    } finally {
+      await leaving.close();
+    }
+  });
+
   test("rejects a revoked, expired, or made-up token", async () => {
     const { polled } = await signIn();
     const use = (bearer: string) =>

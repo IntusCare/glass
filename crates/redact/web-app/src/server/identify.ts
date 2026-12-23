@@ -12,10 +12,27 @@ export function createIdentify(config: RedactConfig) {
   const jwks = config.authkitDomain
     ? createRemoteJWKSet(new URL(`${config.authkitDomain}/oauth2/jwks`))
     : null;
-  const members = new Map<string, { actor: Actor | null; until: number }>();
+  const members = new Map<string, { member: boolean; until: number }>();
+
+  /** Asks WorkOS, at most once every five minutes per user. */
+  async function isMember(userId: string): Promise<boolean> {
+    if (config.devUser) return true;
+    if (!config.organizationId) return false;
+    const cached = members.get(userId);
+    if (cached && cached.until > Date.now()) return cached.member;
+    const memberships =
+      await getWorkOS().userManagement.listOrganizationMemberships({
+        userId,
+        organizationId: config.organizationId,
+        statuses: ["active"],
+      });
+    const member = memberships.data.length > 0;
+    members.set(userId, { member, until: Date.now() + 5 * 60 * 1000 });
+    return member;
+  }
 
   async function memberFromAccessToken(token: string): Promise<Actor | null> {
-    if (!jwks || !config.authkitDomain || !config.organizationId) return null;
+    if (!jwks || !config.authkitDomain) return null;
     let userId: string;
     try {
       const { payload } = await jwtVerify(token, jwks, {
@@ -26,28 +43,12 @@ export function createIdentify(config: RedactConfig) {
     } catch {
       return null;
     }
-    const cached = members.get(userId);
-    if (cached && cached.until > Date.now()) return cached.actor;
-    const workos = getWorkOS();
-    const memberships = await workos.userManagement.listOrganizationMemberships(
-      {
-        userId,
-        organizationId: config.organizationId,
-        statuses: ["active"],
-      },
-    );
-    const actor =
-      memberships.data.length > 0
-        ? {
-            id: userId,
-            email: (await workos.userManagement.getUser(userId)).email,
-          }
-        : null;
-    members.set(userId, { actor, until: Date.now() + 5 * 60 * 1000 });
-    return actor;
+    if (!(await isMember(userId))) return null;
+    const user = await getWorkOS().userManagement.getUser(userId);
+    return { id: userId, email: user.email };
   }
 
-  return async function identify(request: Request): Promise<Actor | null> {
+  async function identify(request: Request): Promise<Actor | null> {
     if (config.devUser) {
       return { id: `dev_${config.devUser}`, email: config.devUser };
     }
@@ -56,7 +57,9 @@ export function createIdentify(config: RedactConfig) {
     );
     if (bearer?.[1]) return memberFromAccessToken(bearer[1]);
     return sessionActor(config);
-  };
+  }
+
+  return { identify, isMember };
 }
 
 /** The signed-in browser user, when they belong to the Intus organization. */

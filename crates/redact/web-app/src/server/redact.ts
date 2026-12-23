@@ -25,7 +25,7 @@ export function redactServer(): Server {
         encryptionKey: config.encryptionKey,
         baseUrl: config.baseUrl,
         formerBaseUrls: config.formerBaseUrls,
-        identify: createIdentify(config),
+        ...createIdentify(config),
         detect: createDetect(config),
       }),
     };
