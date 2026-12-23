@@ -41,7 +41,9 @@ export function parseEnv(text: string): Record<string, string> {
     .filter((line) => line.includes("=") && !line.trimStart().startsWith("#"))
     .map((line) => {
       const at = line.indexOf("=");
-      return [line.slice(0, at).trim(), line.slice(at + 1).trim()];
+      const value = line.slice(at + 1).trim();
+      const quoted = /^(["'])(.*)\1$/.exec(value);
+      return [line.slice(0, at).trim(), quoted ? quoted[2] : value];
     });
   return Object.fromEntries(pairs);
 }
