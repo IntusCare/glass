@@ -66,7 +66,13 @@ async function brewPrefix(formula: string): Promise<string> {
 
 /** Starts Postgres on macOS and makes sure the database exists. */
 async function ensureDatabase(databaseUrl: string): Promise<void> {
-  const name = new URL(databaseUrl).pathname.slice(1);
+  const { hostname, pathname } = new URL(databaseUrl);
+  if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(hostname)) {
+    throw new Error(
+      `DATABASE_URL in ${ENV_FILE} points at ${hostname}. The local run only uses Postgres on this machine.`,
+    );
+  }
+  const name = pathname.slice(1);
   let bin = "";
   if (process.platform === "darwin") {
     bin = `${await brewPrefix(POSTGRES)}/bin/`;
