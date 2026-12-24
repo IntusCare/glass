@@ -36,11 +36,12 @@ export class Router {
   /** Handles one label event, plus any other unhandled router labels on the issue. */
   async labelAdded(
     name: TrackerName,
-    id: string,
+    ref: string,
     label: string,
   ): Promise<string> {
     const tracker = this.trackers[name];
-    const issue = await tracker.getIssue(id);
+    const issue = await tracker.getIssue(ref);
+    const { id } = issue;
     if (!issue.labels.includes(label))
       return "The label is no longer on the issue";
 

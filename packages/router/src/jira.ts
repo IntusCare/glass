@@ -27,11 +27,12 @@ export class JiraTracker implements Tracker {
 
   async getIssue(id: string): Promise<Issue> {
     const issue = await this.request<{
+      id: string;
       key: string;
       fields: { labels: string[] };
     }>(`/issue/${id}?fields=labels`);
     return {
-      id: issue.key,
+      id: issue.id,
       key: issue.key,
       url: `${this.site}/browse/${issue.key}`,
       labels: issue.fields.labels,

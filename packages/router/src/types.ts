@@ -26,13 +26,15 @@ export type IssueState = {
   nextRun: number;
 };
 
+/** The id never changes. A Jira key does when the issue moves to another project. */
 export type Issue = { id: string; key: string; url: string; labels: string[] };
 export type LabelAdd = { at: string; email?: string };
 export type Text = string | { text: string; url: string };
 
 export interface Tracker {
   name: TrackerName;
-  getIssue(id: string): Promise<Issue>;
+  /** Takes an id or a key. */
+  getIssue(ref: string): Promise<Issue>;
   /** The most recent time the label was added, and by whom. */
   findLabelAdd(id: string, label: string): Promise<LabelAdd | undefined>;
   readState(id: string): Promise<unknown>;

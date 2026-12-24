@@ -29,11 +29,12 @@ class FakeTracker implements Tracker {
     const at = new Date(Date.UTC(2026, 0, 1, 0, 0, this.clock++)).toISOString();
     this.labels.set(label, { at, ...(email ? { email } : {}) });
   }
-  async getIssue(id: string): Promise<Issue> {
+  ids: Record<string, string> = { [ISSUE]: "10001" };
+  async getIssue(ref: string): Promise<Issue> {
     return {
-      id,
-      key: id,
-      url: `https://jira.example/browse/${id}`,
+      id: this.ids[ref] ?? ref,
+      key: ref,
+      url: `https://jira.example/browse/${ref}`,
       labels: [...this.labels.keys()],
     };
   }
@@ -398,6 +399,14 @@ describe("stored state", () => {
     await expect(
       router.labelAdded("jira", "ABC-2", "r-chomp-secure"),
     ).rejects.toThrow("changed outside the router");
+  });
+
+  test("keeps working after Jira gives the issue a new key", async () => {
+    await label("r-chomp");
+    tracker.ids["XYZ-9"] = "10001";
+    tracker.add("r-eng-plan");
+    await router.labelAdded("jira", "XYZ-9", "r-eng-plan");
+    expect(skillsSent()).toEqual(["@skills:eng-plan"]);
   });
 
   test("one broken issue does not stop the check on others", async () => {

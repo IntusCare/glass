@@ -12,7 +12,8 @@ beforeAll(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), "router-"));
   server = Bun.serve({
     port: 0,
-    fetch: () => Response.json({ key: "ABC-1", fields: { labels: ["bug"] } }),
+    fetch: () =>
+      Response.json({ id: "10001", key: "ABC-1", fields: { labels: ["bug"] } }),
   });
   await skill("glass", "eng-plan");
   await skill("chomp", "chomp-only");
