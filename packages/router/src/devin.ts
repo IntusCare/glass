@@ -25,6 +25,7 @@ const REPORT_SCHEMA = {
 type ApiSession = {
   session_id: string;
   url: string;
+  user_id?: string | null;
   tags: string[];
   status: string;
   structured_output?: Session["report"] | null;
@@ -127,6 +128,7 @@ function toSession(session: ApiSession): Session {
   return {
     id: session.session_id,
     url: session.url,
+    ...(session.user_id ? { userId: session.user_id } : {}),
     tags: session.tags,
     stopped: session.status === "exit" || session.status === "error",
     ...(session.structured_output ? { report: session.structured_output } : {}),

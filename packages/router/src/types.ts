@@ -46,6 +46,8 @@ export interface Tracker {
 export type Session = {
   id: string;
   url: string;
+  /** The person the session runs as. */
+  userId?: string;
   tags: string[];
   stopped: boolean;
   report?: { run: number; status: "running" | "needs_answer" | "finished" };

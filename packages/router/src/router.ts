@@ -149,7 +149,10 @@ export class Router {
       const tag = issueTag(tracker, issue.id, project.label);
       try {
         // A session already exists when an earlier run stopped before saving its state.
-        const [existing] = await this.devin.listSessions(project.org, tag);
+        // Anyone in the organization can tag a session, so it must also run as this person.
+        const existing = (await this.devin.listSessions(project.org, tag)).find(
+          (item) => item.userId === userId,
+        );
         const session =
           existing ??
           (await this.devin.createSession(project.org, {

@@ -82,6 +82,7 @@ class FakeDevin implements Devin {
     const created = {
       id,
       url: `https://devin.example/${id}`,
+      userId: session.userId,
       tags: session.tags,
       stopped: false,
     };
@@ -189,6 +190,22 @@ describe("starting a session", () => {
     tracker.state = undefined;
     await router.labelAdded("jira", ISSUE, "r-chomp");
     expect(devin.created).toHaveLength(1);
+  });
+
+  test("does not use a session that someone else tagged for this issue", async () => {
+    devin.sessions.push({
+      org: "no-phi",
+      session: {
+        id: "planted",
+        url: "",
+        userId: `user:${OUTSIDER}`,
+        tags: [ROUTER_TAG, "devin-router:jira:10001:r-chomp"],
+        stopped: false,
+      },
+    });
+    await label("r-chomp");
+    await label("r-eng-plan");
+    expect(devin.sent.map((item) => item.id)).toEqual(["devin-1"]);
   });
 
   test("ignores a repeated event and labels it does not know", async () => {
