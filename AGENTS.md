@@ -41,7 +41,7 @@ Canonical names, unchanged. See `docs/agents/triage-labels.md`. Issues are judge
 
 ### Domain docs
 
-Single-context: one root `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`.
+Multi-context: `GLOSSARY-MAP.md` lists each context's `GLOSSARY.md`; the router keeps its ADRs in `packages/router/docs/adr/`. See `docs/agents/domain.md`.
 
 # Scripts
 
