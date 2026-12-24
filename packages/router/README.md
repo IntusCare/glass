@@ -1,6 +1,6 @@
 # Router
 
-> **Not built yet.** This page describes the agreed design. Adding these labels does nothing today.
+> **Not switched on yet.** The code is here, but no automation runs it. Adding these labels does nothing until an admin follows [Set it up](#set-it-up).
 
 The router runs skills in Devin when you add labels to a Jira or Linear issue. You add up to three kinds of label, in this order:
 
@@ -59,6 +59,8 @@ You can add a model, a project and skills in one edit. The router handles the mo
 | Questions | The question | "Needs your answer" and a link |
 | Results | The final result | "Finished" and a link |
 
+Updates from a session, and the start of the next skill in line, can take up to 5 minutes.
+
 Answer questions in the Devin session, using the link in the comment. The router does not read replies on the issue.
 
 ## Errors
@@ -103,14 +105,39 @@ No Devin account in the organization matches your email in Jira or Linear. Ask a
 
 ### Cannot tell who added the label
 
-The router could not find who added the label, so it could not check their access. Add the label again.
+The router could not find who added the label, so it could not check their access. Add the label again. If it keeps happening in Jira, your email may be hidden: make it visible to your organization in your Atlassian profile settings.
 
 ## Where it works
 
 The router covers every Jira project that exists when it is set up, and the Intus team in Linear. An admin must add any newer Jira project.
+
+## Set it up
+
+You need to be an admin of the no-phi Devin organization, where the automation lives.
+
+1. Add these organization secrets in Devin:
+
+   | Secret | What it is |
+   | --- | --- |
+   | `ROUTER_DEVIN_API_KEY` | A Devin service user key. The user needs to list members, create sessions as other users, and read and message sessions, in both organizations. |
+   | `ROUTER_JIRA_EMAIL`, `ROUTER_JIRA_TOKEN` | A Jira account that can browse and edit issues in every project |
+   | `ROUTER_LINEAR_API_KEY` | A Linear key that can read and write issues |
+   | `ROUTER_STATE_SECRET` | A long random string. Changing it breaks every issue that already has a session. |
+
+2. Copy `router.config.example.json` to `router.config.json` and fill it in. Git ignores this file.
+3. Check out the default branch of each project's repository, then run `bun run router.build`. It writes the script and its triggers to `dist/`.
+4. Create **one** Devin automation, because its script runs are then handled one at a time:
+   - Triggers: `dist/triggers.json`
+   - Script: `dist/router.mjs`, on Node, with a timeout of 300 seconds and the five secrets
+   - Network access: `api.devin.ai`, `api.linear.app` and your Jira site
+   - Rate limit: none, because the check every 5 minutes counts towards it
+   - Action: start a session with any prompt. The script always skips it.
+
+Only admins should be able to edit the automation. Repeat steps 3 and 4 when a skill, project or Jira project is added.
 
 ## Background
 
 - [Glossary](./GLOSSARY.md)
 - [Why the router is a script in one automation](./docs/adr/0001-route-with-a-script-in-one-automation.md)
 - [Why secure sessions do not post to issues](./docs/adr/0002-keep-secure-session-text-out-of-issues.md)
+- [Why the router keeps its state on the issue](./docs/adr/0003-keep-signed-state-on-the-issue.md)

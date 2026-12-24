@@ -1,0 +1,69 @@
+import type { ModelLabel, OrgName, SkillCatalog } from "./labels";
+
+export type TrackerName = "jira" | "linear";
+
+export type Config = {
+  jiraSite: string;
+  orgs: Record<OrgName, string>;
+  skills: SkillCatalog;
+};
+
+export type SkillRun = {
+  id: number;
+  skill: string;
+  status: "queued" | "running" | "needs_answer";
+};
+
+/** What the router remembers about an issue. Stored on the issue itself. */
+export type IssueState = {
+  model?: ModelLabel;
+  project?: string;
+  session?: { id: string; url: string; org: OrgName };
+  /** When each accepted label was added, so one label is never handled twice. */
+  handled: Record<string, string>;
+  /** Unfinished skill runs, oldest first. */
+  runs: SkillRun[];
+  nextRun: number;
+};
+
+export type Issue = { id: string; url: string; labels: string[] };
+export type LabelAdd = { at: string; email?: string };
+export type Text = string | { text: string; url: string };
+
+export interface Tracker {
+  name: TrackerName;
+  getIssue(id: string): Promise<Issue>;
+  /** The most recent time the label was added, and by whom. */
+  findLabelAdd(id: string, label: string): Promise<LabelAdd | undefined>;
+  readState(id: string): Promise<unknown>;
+  writeState(id: string, state: unknown): Promise<void>;
+  comment(id: string, text: Text[]): Promise<void>;
+  removeLabel(id: string, label: string): Promise<void>;
+}
+
+export type Session = {
+  id: string;
+  url: string;
+  tags: string[];
+  stopped: boolean;
+  report?: { run: number; status: "running" | "needs_answer" | "finished" };
+};
+
+export type NewSession = {
+  prompt: string;
+  title: string;
+  tags: string[];
+  repo: string;
+  mode: string;
+  userId: string;
+};
+
+export class ModelUnavailableError extends Error {}
+
+export interface Devin {
+  findUserId(org: OrgName, email: string): Promise<string | undefined>;
+  createSession(org: OrgName, session: NewSession): Promise<Session>;
+  getSession(org: OrgName, id: string): Promise<Session>;
+  listSessions(org: OrgName, tag: string): Promise<Session[]>;
+  sendMessage(org: OrgName, id: string, message: string): Promise<void>;
+}
