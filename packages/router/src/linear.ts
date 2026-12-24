@@ -13,12 +13,13 @@ export class LinearTracker implements Tracker {
   constructor(private readonly apiKey: string) {}
 
   async getIssue(id: string): Promise<Issue> {
-    const { issue } = await this.query<{ issue: { id: string; url: string } }>(
-      "query($id: String!) { issue(id: $id) { id url } }",
-      { id },
-    );
+    const { issue } = await this.query<{
+      issue: { id: string; url: string; identifier: string };
+    }>("query($id: String!) { issue(id: $id) { id url identifier } }", { id });
     return {
-      ...issue,
+      id: issue.id,
+      key: issue.identifier,
+      url: issue.url,
       labels: (await this.labels(id)).map((label) => label.name),
     };
   }

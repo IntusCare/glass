@@ -26,7 +26,7 @@ export type IssueState = {
   nextRun: number;
 };
 
-export type Issue = { id: string; url: string; labels: string[] };
+export type Issue = { id: string; key: string; url: string; labels: string[] };
 export type LabelAdd = { at: string; email?: string };
 export type Text = string | { text: string; url: string };
 

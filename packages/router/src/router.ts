@@ -153,7 +153,7 @@ export class Router {
           existing ??
           (await this.devin.createSession(project.org, {
             prompt: messages.sessionPrompt(issue.url, repo, project.org),
-            title: `Router: ${issue.url.split("/").pop()}`,
+            title: `Router: ${issue.key}`,
             tags: [ROUTER_TAG, tag],
             repo,
             mode: MODELS[modelLabel].mode,

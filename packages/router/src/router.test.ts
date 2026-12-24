@@ -32,6 +32,7 @@ class FakeTracker implements Tracker {
   async getIssue(id: string): Promise<Issue> {
     return {
       id,
+      key: id,
       url: `https://jira.example/browse/${id}`,
       labels: [...this.labels.keys()],
     };

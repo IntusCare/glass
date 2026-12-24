@@ -32,6 +32,7 @@ export class JiraTracker implements Tracker {
     }>(`/issue/${id}?fields=labels`);
     return {
       id: issue.key,
+      key: issue.key,
       url: `${this.site}/browse/${issue.key}`,
       labels: issue.fields.labels,
     };
