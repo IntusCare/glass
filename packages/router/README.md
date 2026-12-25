@@ -122,7 +122,7 @@ The router covers the Jira projects listed in `crates/factory/config.yml` in the
 
 ## Set it up
 
-There are two automations, one in the no-phi Devin organization and one in the secure one. They run the same code, but share no keys, and each runs as the person who creates it. **Do steps 1, 4 and 5 once in each organization.** Creating the service users and the Jira rules takes a Devin enterprise admin.
+There are two automations, one in the no-phi Devin organization and one in the secure one. They run the same code, but share no keys, and each runs as the person who creates it. **Do steps 1, 5 and 6 once in each organization.** Creating the service users and the Jira rules takes a Devin enterprise admin.
 
 1. Add these as **Personal** secrets, with different values in each organization for the Devin, state and webhook secrets. Never use Organization secrets: every session in the organization could read them.
 
@@ -132,11 +132,12 @@ There are two automations, one in the no-phi Devin organization and one in the s
    | `ROUTER_JIRA_EMAIL`, `ROUTER_JIRA_TOKEN` | A Jira account that can browse and edit issues in every listed project |
    | `ROUTER_LINEAR_API_KEY` | A Linear key that can read and write issues |
    | `ROUTER_STATE_SECRET` | A long random string. Changing it breaks every issue that already has a session. |
-   | `ROUTER_WEBHOOK_URL`, `ROUTER_WEBHOOK_SECRET` | The automation's webhook. Sessions call it to tell the router to check on them. Save any temporary value for now: step 5 replaces it. |
+   | `ROUTER_WEBHOOK_URL`, `ROUTER_WEBHOOK_SECRET` | The automation's webhook. Sessions call it to tell the router to check on them. Save any temporary value for now: step 6 replaces it. |
 
 2. Copy `router.config.example.json` to `router.config.json` and fill it in. Git ignores this file. `factoryConfig` is the path to the list of Jira projects in your `chomp` checkout, so update that checkout first.
 3. On the `main` branch of this repository, run `bun run router.build`. It writes a script and its triggers for each organization, to `dist/no-phi/` and `dist/secure/`.
-4. Create **one** Devin automation in the organization, because its script runs are then handled one at a time:
+4. In Devin's enterprise settings, open **Connections**, **Jira**, **Project mapping** and add one rule for each project label. Send plain labels to the no-phi organization and `-secure` labels to the secure one. Without a matching rule, Devin drops the label without a reply. Do this before the next step, because an automation can only use Jira projects that have a rule for its organization.
+5. Create **one** Devin automation in the organization, because its script runs are then handled one at a time:
    - Triggers: `triggers.json` from the organization's folder in `dist/`
    - Script: `router.mjs` from the same folder, on Node, with a timeout of 300 seconds and the seven secrets, attached as personal secrets
    - Run as: the creator, because only they can read the secrets
@@ -144,9 +145,9 @@ There are two automations, one in the no-phi Devin organization and one in the s
    - Network access: `git-manager.devin.ai`, `api.devin.ai`, `api.linear.app` and your Jira site
    - Rate limit: none, because calls from sessions count towards it
    - Action: start a session with any prompt. The script always skips it.
-5. Copy the URL and secret of the automation's webhook into `ROUTER_WEBHOOK_URL` and `ROUTER_WEBHOOK_SECRET`. Devin shows the secret only once.
-6. If the secure organization limits network access, allow the webhook's host there, so its sessions can call it.
-7. In Devin's enterprise settings, open **Connections**, **Jira**, **Project mapping** and add one rule for each project label. Send plain labels to the no-phi organization and `-secure` labels to the secure one. Without a matching rule, Devin drops the label without a reply.
+   - Replies: none. If you use the form in the web app, remove the reply it adds to the Jira trigger.
+6. Copy the URL and secret of the automation's webhook into `ROUTER_WEBHOOK_URL` and `ROUTER_WEBHOOK_SECRET`. Devin shows the secret only once.
+7. If the secure organization limits network access, allow the webhook's host there, so its sessions can call it.
 8. Check that Devin sends the secure Linear team's issues to the secure organization.
 
 Only admins should be able to edit the automation. When the picked skills change, a project or model is added, the list of Jira projects changes, or the router's code changes, repeat step 3 and update both automations with the new files. A new project also needs its two Jira rules. **Until then, the label of a newly picked skill does nothing.**
