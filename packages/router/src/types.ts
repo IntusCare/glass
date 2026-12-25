@@ -1,11 +1,12 @@
-import type { ModelLabel, OrgName, SkillCatalog } from "./labels";
+import type { ModelLabel, OrgName } from "./labels";
 
 export type TrackerName = "jira" | "linear";
 
 export type Config = {
   jiraSite: string;
   orgs: Record<OrgName, string>;
-  skills: SkillCatalog;
+  /** The Glass skills that have a label. */
+  skills: string[];
 };
 
 /** The automation's webhook, which a session calls to make the router check on it. */

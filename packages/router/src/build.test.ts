@@ -2,9 +2,6 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { fs, os, path } from "zx";
 import { build } from "./build";
 
-const skill = (repo: string, name: string) =>
-  fs.outputFile(path.join(root, repo, ".devin/skills", name, "SKILL.md"), "");
-
 let root: string;
 let server: ReturnType<typeof Bun.serve>;
 
@@ -15,17 +12,18 @@ beforeAll(async () => {
     fetch: () =>
       Response.json({ id: "10001", key: "ABC-1", fields: { labels: ["bug"] } }),
   });
-  await skill("glass", "eng-plan");
-  await skill("chomp", "chomp-only");
-  await fs.ensureDir(path.join(root, "carehub"));
+  await fs.ensureDir(path.join(root, "glass/.devin/skills/eng-plan"));
   await fs.outputJson(path.join(root, "config.json"), {
     jiraSite: server.url.origin,
     jiraProjectIds: ["10000"],
     linearTeamId: "team",
     orgs: { "no-phi": "org-a", secure: "org-b" },
-    checkouts: { chomp: "chomp", carehub: "carehub", glass: "glass" },
   });
-  await build(path.join(root, "config.json"), path.join(root, "dist"));
+  await build(
+    path.join(root, "config.json"),
+    path.join(root, "dist"),
+    path.join(root, "glass"),
+  );
 });
 
 afterAll(async () => {
@@ -33,12 +31,11 @@ afterAll(async () => {
   await fs.remove(root);
 });
 
-test("the triggers listen for skills from Glass and from each project", async () => {
+test("the triggers listen for every Glass skill and project", async () => {
   const triggers = await fs.readJson(path.join(root, "dist/triggers.json"));
   const [jira] = triggers;
   const [labels, projects] = jira.conditions.any[0].all;
   expect(labels.value).toContain("r-eng-plan");
-  expect(labels.value).toContain("r-chomp-only");
   expect(labels.value).toContain("r-chomp-secure");
   expect(projects.value).toEqual(["10000"]);
   expect(triggers.at(-1)).toEqual({ event_type: "webhook:incoming" });

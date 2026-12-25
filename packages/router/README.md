@@ -36,7 +36,7 @@ The session runs as the person who added the project label, matched to a Devin a
 
 ### Skills
 
-Put `r-` before the skill's name: the skill `eng-implement` is `r-eng-implement`. You can use any Glass skill, and any skill in the project's own repository.
+Put `r-` before the skill's name: the skill `eng-implement` is `r-eng-implement`. You can use any [Glass skill](../../README.md), in any project. Other skills in a project's repository have no label.
 
 - Skills run one at a time, in the order you added them.
 - To run a skill again, remove its label and add it back.
@@ -93,10 +93,6 @@ Devin does not offer that model in the organization. Add a different model label
 
 A skill label was added before a project. Add a project label, then the skill label again.
 
-### Skill not in this project
-
-The skill is neither a Glass skill nor in the project's repository. Check the skill's name and the issue's project.
-
 ### No access to the secure organization
 
 You added a `-secure` label, or added a skill to an issue with a secure session, without access to the secure organization. Ask a Devin admin for access. The router never moves the work to the no-phi organization instead.
@@ -128,7 +124,7 @@ The automation lives in the no-phi Devin organization and runs as the person who
    | `ROUTER_WEBHOOK_URL`, `ROUTER_WEBHOOK_SECRET` | The automation's webhook. Sessions call it to tell the router to check on them. Save any temporary value for now: step 5 replaces it. |
 
 2. Copy `router.config.example.json` to `router.config.json` and fill it in. Git ignores this file.
-3. Check out the default branch of each project's repository, then run `bun run router.build`. It writes the script and its triggers to `dist/`.
+3. On the `main` branch of this repository, run `bun run router.build`. It writes the script and its triggers to `dist/`.
 4. Create **one** Devin automation, because its script runs are then handled one at a time:
    - Triggers: `dist/triggers.json`
    - Script: `dist/router.mjs`, on Node, with a timeout of 300 seconds and the seven secrets, attached as personal secrets
@@ -140,7 +136,7 @@ The automation lives in the no-phi Devin organization and runs as the person who
 5. Copy the URL and secret of the automation's webhook into `ROUTER_WEBHOOK_URL` and `ROUTER_WEBHOOK_SECRET`. Devin shows the secret only once.
 6. If the secure organization limits network access, allow the webhook's host there, so its sessions can call it.
 
-Only admins should be able to edit the automation. Repeat steps 3 and 4 when a skill, project or Jira project is added.
+Only admins should be able to edit the automation. When a Glass skill, project or Jira project is added, repeat step 3 and update the automation with the new files.
 
 ## Replace the keys
 

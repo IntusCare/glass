@@ -15,9 +15,6 @@ export const PROJECTS: Record<string, string> = {
   glass: "IntusCare/glass",
 };
 
-/** Skill names by project. Each list already includes the Glass skills. */
-export type SkillCatalog = Record<string, string[]>;
-
 export type RouterLabel =
   | { kind: "model"; label: ModelLabel }
   | { kind: "project"; label: string; project: string; org: OrgName }
@@ -25,7 +22,7 @@ export type RouterLabel =
 
 export function parseLabel(
   label: string,
-  catalog: SkillCatalog,
+  skills: string[],
 ): RouterLabel | undefined {
   if (Object.hasOwn(MODELS, label))
     return { kind: "model", label: label as ModelLabel };
@@ -36,17 +33,12 @@ export function parseLabel(
       return { kind: "project", label, project, org: "secure" };
   }
   const skill = label.startsWith("r-") ? label.slice(2) : undefined;
-  if (
-    skill &&
-    Object.values(catalog).some((skills) => skills.includes(skill))
-  ) {
-    return { kind: "skill", label, skill };
-  }
+  if (skill && skills.includes(skill)) return { kind: "skill", label, skill };
   return undefined;
 }
 
 /** Every label the automation must listen for. Throws when a skill's label is already taken. */
-export function allLabels(catalog: SkillCatalog): string[] {
+export function allLabels(skills: string[]): string[] {
   const reserved = [
     ...Object.keys(MODELS),
     ...Object.keys(PROJECTS).flatMap((project) => [
@@ -54,14 +46,12 @@ export function allLabels(catalog: SkillCatalog): string[] {
       `r-${project}-secure`,
     ]),
   ];
-  const skills = [...new Set(Object.values(catalog).flat())]
-    .sort()
-    .map((skill) => `r-${skill}`);
-  const taken = skills.filter((label) => reserved.includes(label));
+  const skillLabels = skills.map((skill) => `r-${skill}`);
+  const taken = skillLabels.filter((label) => reserved.includes(label));
   if (taken.length > 0) {
     throw new Error(
       `Skill labels clash with model or project labels: ${taken.join(", ")}`,
     );
   }
-  return [...reserved, ...skills];
+  return [...reserved, ...skillLabels];
 }

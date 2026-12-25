@@ -193,5 +193,5 @@ describe("Linear", () => {
 });
 
 test("a skill may not reuse a model or project label", () => {
-  expect(() => allLabels({ chomp: ["ultra"] })).toThrow("r-ultra");
+  expect(() => allLabels(["ultra"])).toThrow("r-ultra");
 });

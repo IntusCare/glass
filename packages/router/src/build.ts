@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { fs, path } from "zx";
-import { allLabels, PROJECTS, type SkillCatalog } from "./labels";
+import { allLabels } from "./labels";
 import type { Config } from "./types";
 
 /** Kept out of git: this repository is public. See router.config.example.json. */
@@ -9,24 +9,13 @@ type LocalConfig = {
   jiraProjectIds: string[];
   linearTeamId: string;
   orgs: Config["orgs"];
-  /** A checkout of each project's repository, relative to the config file. */
-  checkouts: Record<string, string>;
 };
 
-const SKILL_FOLDERS = [".devin/skills", ".claude/skills", ".agents/skills"];
+const GLASS = path.resolve(import.meta.dir, "../../..");
 
-export async function readSkills(repo: string): Promise<string[]> {
-  if (!(await fs.pathExists(repo))) throw new Error(`No checkout at ${repo}`);
-  const names = new Set<string>();
-  for (const folder of SKILL_FOLDERS) {
-    const root = path.join(repo, folder);
-    if (!(await fs.pathExists(root))) continue;
-    for (const name of await fs.readdir(root)) {
-      if (await fs.pathExists(path.join(root, name, "SKILL.md")))
-        names.add(name);
-    }
-  }
-  return [...names].sort();
+/** `bun run check` keeps this folder equal to the skills picked in skills.csv. */
+export async function readPicks(glass: string): Promise<string[]> {
+  return (await fs.readdir(path.join(glass, ".devin/skills"))).sort();
 }
 
 export function automationTriggers(local: LocalConfig, labels: string[]) {
@@ -56,21 +45,9 @@ export function automationTriggers(local: LocalConfig, labels: string[]) {
   ];
 }
 
-export async function build(configFile: string, outDir: string) {
+export async function build(configFile: string, outDir: string, glass = GLASS) {
   const local: LocalConfig = await fs.readJson(configFile);
-  const checkout = (project: string) => {
-    const relative = local.checkouts[project];
-    if (!relative)
-      throw new Error(`${configFile} has no checkout for ${project}`);
-    return path.resolve(path.dirname(configFile), relative);
-  };
-  const glassSkills = await readSkills(checkout("glass"));
-  const skills: SkillCatalog = {};
-  for (const project of Object.keys(PROJECTS)) {
-    skills[project] = [
-      ...new Set([...glassSkills, ...(await readSkills(checkout(project)))]),
-    ];
-  }
+  const skills = await readPicks(glass);
   const labels = allLabels(skills);
   const config: Config = { jiraSite: local.jiraSite, orgs: local.orgs, skills };
 

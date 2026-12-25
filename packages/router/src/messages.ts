@@ -18,8 +18,6 @@ const REJECTIONS = {
   "model-not-available":
     "Devin does not offer that model in this organization.",
   "no-project-yet": "Add a project label before adding a skill.",
-  "skill-not-in-this-project":
-    "That skill is neither a Glass skill nor in this project's repository.",
   "no-access-to-the-secure-organization":
     "The person who added this label has no access to the secure organization.",
   "no-matching-devin-account":

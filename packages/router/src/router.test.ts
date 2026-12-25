@@ -121,11 +121,7 @@ beforeEach(() => {
     {
       jiraSite: "https://jira.example",
       orgs: { "no-phi": "org-a", secure: "org-b" },
-      skills: {
-        chomp: ["eng-plan", "eng-implement", "chomp-only"],
-        carehub: ["eng-plan", "eng-implement", "carehub-only"],
-        glass: ["eng-plan", "eng-implement"],
-      },
+      skills: ["eng-plan", "eng-implement", "eng-review"],
     },
     devin,
     new StateStore("test-secret"),
@@ -235,7 +231,7 @@ describe("running skills", () => {
     await label("r-chomp");
     await label("r-eng-plan");
     await label("r-eng-implement");
-    await label("r-chomp-only");
+    await label("r-eng-review");
     devin.report(1, "finished");
     await router.checkSessions();
     await router.checkSessions();
@@ -334,13 +330,6 @@ describe("rejections", () => {
     "no-project-yet": {
       run: () => label("r-eng-plan"),
       removed: ["r-eng-plan"],
-    },
-    "skill-not-in-this-project": {
-      run: async () => {
-        await label("r-chomp");
-        await label("r-carehub-only");
-      },
-      removed: ["r-carehub-only"],
     },
     "no-access-to-the-secure-organization": {
       run: () => label("r-chomp-secure", OUTSIDER),

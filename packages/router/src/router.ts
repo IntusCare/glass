@@ -200,13 +200,7 @@ export class Router {
   ): Promise<void> {
     const reject = (reason: messages.RejectionReason) =>
       this.reject(tracker, issue, reason, [item.label]);
-    const project =
-      state.project && parseLabel(state.project, this.config.skills);
-    if (!state.session || !project || project.kind !== "project")
-      return reject("no-project-yet");
-    if (!this.config.skills[project.project]?.includes(item.skill)) {
-      return reject("skill-not-in-this-project");
-    }
+    if (!state.session) return reject("no-project-yet");
     if (!item.add?.email) return reject("cannot-tell-who-added-the-label");
     if (!(await this.devin.findUserId(state.session.org, item.add.email))) {
       return reject(noAccess(state.session.org));

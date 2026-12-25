@@ -2,10 +2,5 @@
   "jiraSite": "https://example.atlassian.net",
   "jiraProjectIds": ["10000"],
   "linearTeamId": "00000000-0000-0000-0000-000000000000",
-  "orgs": { "no-phi": "org-example", "secure": "org-example-secure" },
-  "checkouts": {
-    "chomp": "../../../chomp",
-    "carehub": "../../../carehub",
-    "glass": "../.."
-  }
+  "orgs": { "no-phi": "org-example", "secure": "org-example-secure" }
 }
