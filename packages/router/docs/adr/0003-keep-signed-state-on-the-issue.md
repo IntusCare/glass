@@ -11,5 +11,6 @@ The router has to remember each issue's locks, session and waiting skills. It st
 
 - An issue whose state was edited by hand stops working with the router. Open a new issue.
 - Changing the signing secret has the same effect on every issue that already has state.
+- The state is stored as base64. Linear rewrites links and brackets in attachment metadata, which would break the signature on plain JSON.
 - Someone who can edit the issue could put back an older signed copy. That could repeat a skill that was already allowed, but not add a new one.
 - State does not need a cleanup job: it goes when the issue goes.

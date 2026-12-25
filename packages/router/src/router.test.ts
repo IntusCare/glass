@@ -404,13 +404,17 @@ describe("stored state", () => {
   test("refuses state edited outside the router", async () => {
     await label("r-chomp-secure");
     const stored = tracker.state as { body: string };
-    stored.body = stored.body.replace(
-      '"runs":[]',
-      '"runs":[{"id":1,"skill":"x","status":"queued"}]',
-    );
-    expect(stored.body).toContain('"skill":"x"');
+    const state = JSON.parse(Buffer.from(stored.body, "base64").toString());
+    state.runs = [{ id: 1, skill: "x", status: "queued" }];
+    stored.body = Buffer.from(JSON.stringify(state)).toString("base64");
     await expect(router.checkSessions()).rejects.toThrow();
     expect(devin.sent).toEqual([]);
+  });
+
+  test("holds nothing Linear could rewrite as Markdown", async () => {
+    await label("r-chomp");
+    const stored = tracker.state as { body: string };
+    expect(stored.body).toMatch(/^[A-Za-z0-9+/]+=*$/);
   });
 
   test("refuses state copied from another issue", async () => {

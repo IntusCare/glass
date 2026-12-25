@@ -25,11 +25,12 @@ export class StateStore {
         `Router state on ${tracker.name} issue ${id} was changed outside the router`,
       );
     }
-    return JSON.parse(stored.body);
+    return JSON.parse(Buffer.from(stored.body, "base64").toString());
   }
 
   async write(tracker: Tracker, id: string, state: IssueState): Promise<void> {
-    const body = JSON.stringify(state);
+    // Linear edits stored text that looks like Markdown, links included, which breaks the signature.
+    const body = Buffer.from(JSON.stringify(state)).toString("base64");
     await tracker.writeState(id, {
       body,
       signature: this.sign(tracker, id, body),
