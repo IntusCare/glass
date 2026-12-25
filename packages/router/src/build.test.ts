@@ -12,7 +12,9 @@ beforeAll(async () => {
     fetch: () =>
       Response.json({ id: "10001", key: "ABC-1", fields: { labels: ["bug"] } }),
   });
-  await fs.ensureDir(path.join(root, "glass/.devin/skills/eng-plan"));
+  await fs.outputJson(path.join(root, "glass/.claude-plugin/plugin.json"), {
+    skills: ["./skillset/eng/eng-plan"],
+  });
   await fs.outputJson(path.join(root, "config.json"), {
     jiraSite: server.url.origin,
     jiraProjectIds: ["10000"],

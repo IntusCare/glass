@@ -7,7 +7,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test src",
-    "router.build": "bun src/build.ts"
+    "router.build": "bun src/build.ts",
+    "router.sync": "bun src/sync-labels.ts"
   },
   "dependencies": {
     "zx": "8.8.5"

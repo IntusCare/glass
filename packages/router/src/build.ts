@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { fs, path } from "zx";
-import { allLabels } from "./labels";
+import { allLabels, skillsIn } from "./labels";
 import type { Config } from "./types";
 
 /** Kept out of git: this repository is public. See router.config.example.json. */
@@ -12,11 +12,6 @@ type LocalConfig = {
 };
 
 const GLASS = path.resolve(import.meta.dir, "../../..");
-
-/** `bun run check` keeps this folder equal to the skills picked in skills.csv. */
-export async function readPicks(glass: string): Promise<string[]> {
-  return (await fs.readdir(path.join(glass, ".devin/skills"))).sort();
-}
 
 export function automationTriggers(local: LocalConfig, labels: string[]) {
   const filter = (field: string, value: string[]) => ({
@@ -47,7 +42,9 @@ export function automationTriggers(local: LocalConfig, labels: string[]) {
 
 export async function build(configFile: string, outDir: string, glass = GLASS) {
   const local: LocalConfig = await fs.readJson(configFile);
-  const skills = await readPicks(glass);
+  const skills = skillsIn(
+    await fs.readJson(path.join(glass, ".claude-plugin/plugin.json")),
+  );
   const labels = allLabels(skills);
   const config: Config = { jiraSite: local.jiraSite, orgs: local.orgs, skills };
 

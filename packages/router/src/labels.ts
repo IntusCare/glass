@@ -37,21 +37,31 @@ export function parseLabel(
   return undefined;
 }
 
+/** An issue with this label only lists the router's labels, so that Jira suggests them. */
+export const LABEL_LIST = "router-label-list";
+
+/** The folder names of the picked skills, from .claude-plugin/plugin.json. */
+export const skillsIn = (plugin: { skills: string[] }): string[] =>
+  plugin.skills.map((folder) => folder.slice(folder.lastIndexOf("/") + 1));
+
+export const MODEL_AND_PROJECT_LABELS = [
+  ...Object.keys(MODELS),
+  ...Object.keys(PROJECTS).flatMap((project) => [
+    `r-${project}`,
+    `r-${project}-secure`,
+  ]),
+];
+
 /** Every label the automation must listen for. Throws when a skill's label is already taken. */
 export function allLabels(skills: string[]): string[] {
-  const reserved = [
-    ...Object.keys(MODELS),
-    ...Object.keys(PROJECTS).flatMap((project) => [
-      `r-${project}`,
-      `r-${project}-secure`,
-    ]),
-  ];
   const skillLabels = skills.map((skill) => `r-${skill}`);
-  const taken = skillLabels.filter((label) => reserved.includes(label));
+  const taken = skillLabels.filter((label) =>
+    MODEL_AND_PROJECT_LABELS.includes(label),
+  );
   if (taken.length > 0) {
     throw new Error(
       `Skill labels clash with model or project labels: ${taken.join(", ")}`,
     );
   }
-  return [...reserved, ...skillLabels];
+  return [...MODEL_AND_PROJECT_LABELS, ...skillLabels];
 }

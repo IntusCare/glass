@@ -136,7 +136,36 @@ The automation lives in the no-phi Devin organization and runs as the person who
 5. Copy the URL and secret of the automation's webhook into `ROUTER_WEBHOOK_URL` and `ROUTER_WEBHOOK_SECRET`. Devin shows the secret only once.
 6. If the secure organization limits network access, allow the webhook's host there, so its sessions can call it.
 
-Only admins should be able to edit the automation. When a Glass skill, project or Jira project is added, repeat step 3 and update the automation with the new files.
+Only admins should be able to edit the automation. When a project, model or Jira project is added, or the router's code changes, repeat step 3 and update the automation with the new files. Skills update themselves once the next section is set up.
+
+## Keep the label lists up to date
+
+When the picked skills change on `main`, the [Router labels](../../.github/workflows/router-labels.yml) GitHub Action updates each list:
+
+| List | What the Action does |
+| --- | --- |
+| Devin | Makes the automation listen for exactly the picked skills |
+| Linear | Creates the labels that are missing |
+| Jira | Adds the missing labels to one list issue. Jira only suggests labels that are on an issue, and has no other way to create them. |
+
+It never deletes a label in Linear or Jira, so old issues keep theirs. A label for a removed skill does nothing.
+
+To set it up, a repository admin does this in order:
+
+1. Protect `main`: require a pull request with an approving review. Do not let GitHub Actions bypass the rule, because then a workflow on any branch could push to `main`.
+2. Let releases past the rule. Create a deploy key with write access, allow deploy keys to bypass the rule, and create an environment named `release` that only `main` can use. Save the private key there as `RELEASE_DEPLOY_KEY`.
+3. Create an environment named `devin-router` that only `main` can use. Do not add these as repository secrets: a workflow on any branch could read them.
+
+   | Environment secret | What it is |
+   | --- | --- |
+   | `DEVIN_API_KEY` | The key of a service user in the no-phi organization only, whose role can only view and manage automations. Never use `ROUTER_DEVIN_API_KEY`. |
+   | `DEVIN_ORG_ID`, `DEVIN_AUTOMATION_ID` | The no-phi organization and the router's automation |
+   | `LINEAR_API_KEY` | A Linear key with only Read and Write access |
+   | `JIRA_EMAIL`, `JIRA_TOKEN` | A Jira account, and its API token with only the scopes `read:jira-work` and `write:jira-work` |
+   | `JIRA_CLOUD_ID` | The `cloudId` shown at `<your Jira site>/_edge/tenant_info` |
+   | `JIRA_LABEL_ISSUE` | The key of the list issue. Create it with the label `router-label-list`, which makes the router ignore it. |
+
+4. Run **Router labels** once from the Actions tab.
 
 ## Replace the keys
 
@@ -156,6 +185,8 @@ Also replace a key:
 
 - **Right away, if it may have leaked.** This includes appearing in a chat, a log or a screenshot. Start with the Devin key, because it can read and message sessions in the secure organization.
 - **Before its owner leaves.** The Jira and Linear keys belong to a person's account. The automation and its Personal secrets also belong to the person who created them, so someone else must set up both again.
+
+The keys for the label lists are separate, in the `devin-router` environment on GitHub. Replace its Jira token every year too. If one of them stops working, the **Router labels** Action fails, and new skills get no label until it is fixed.
 
 Atlassian also revokes tokens that go unused for 90 days, starting March 1, 2027. The router uses its token only when there is a Jira label to handle or a recent session from a Jira issue, so a long quiet period could end it early.
 

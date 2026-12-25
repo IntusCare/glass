@@ -5,7 +5,7 @@ export type TrackerName = "jira" | "linear";
 export type Config = {
   jiraSite: string;
   orgs: Record<OrgName, string>;
-  /** The Glass skills that have a label. */
+  /** The Glass skills that had a label when the script was built. */
   skills: string[];
 };
 

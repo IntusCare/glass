@@ -1,4 +1,5 @@
 import {
+  LABEL_LIST,
   MODELS,
   type OrgName,
   PROJECTS,
@@ -44,6 +45,7 @@ export class Router {
     const { id } = issue;
     if (!issue.labels.includes(label))
       return "The label is no longer on the issue";
+    if (issue.labels.includes(LABEL_LIST)) return "The issue only lists labels";
 
     const state = await this.store.read(tracker, id);
     const add = await tracker.findLabelAdd(id, label);
@@ -55,7 +57,10 @@ export class Router {
     const batch: Added[] = [];
     for (const other of issue.labels) {
       if (other !== label && state.handled[other]) continue;
-      const parsed = parseLabel(other, this.config.skills);
+      // Devin only sends labels on its list, which can be newer than this script.
+      const skills =
+        other === label ? [label.slice("r-".length)] : this.config.skills;
+      const parsed = parseLabel(other, skills);
       if (!parsed) continue;
       batch.push({
         ...parsed,
