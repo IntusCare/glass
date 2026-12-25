@@ -1,92 +1,7 @@
 #!/usr/bin/env bun
 import { path } from "zx";
-import { HttpError, requestJson } from "./http";
-import {
-  allLabels,
-  LABEL_LIST,
-  MODEL_AND_PROJECT_LABELS,
-  skillsIn,
-} from "./labels";
-
-type Filter = { field: string; operator: string; value: unknown };
-type Trigger = {
-  event_type: string;
-  conditions?: { any: { all: Filter[] }[] } | null;
-  trigger_id?: string;
-  webhook?: unknown;
-};
-
-const LABEL_FIELDS = ["addedLabel", "addedLabel.name"];
-
-/**
- * Replaces only the skill labels each trigger listens for, and keeps its other filters.
- * A new model or project label also needs a new script, so it is not added here.
- */
-export function withLabels(triggers: Trigger[], labels: string[]) {
-  let replaced = 0;
-  const next = triggers.map(({ trigger_id, webhook, ...trigger }) => {
-    if (!trigger.conditions) return trigger;
-    const any = trigger.conditions.any.map((group) => ({
-      all: group.all.map((filter) => {
-        if (!LABEL_FIELDS.includes(filter.field)) return filter;
-        replaced++;
-        const current = filter.value as string[];
-        const value = labels.filter(
-          (label) =>
-            !MODEL_AND_PROJECT_LABELS.includes(label) ||
-            current.includes(label),
-        );
-        return { ...filter, value };
-      }),
-    }));
-    return { ...trigger, conditions: { any } };
-  });
-  if (replaced !== 2)
-    throw new Error(
-      `Devin: expected 2 label filters in the automation, found ${replaced}`,
-    );
-  return next;
-}
-
-/** Devin sometimes answers 500 while it checks a long list of Jira projects, then accepts the same request. */
-async function retryServerErrors<T>(
-  send: () => Promise<T>,
-  waitMs: number,
-): Promise<T> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await send();
-    } catch (error) {
-      const retry = error instanceof HttpError && error.status >= 500;
-      if (!retry || attempt === 4) throw error;
-      await Bun.sleep(waitMs * attempt);
-    }
-  }
-}
-
-export async function syncDevin(
-  {
-    orgId,
-    automationId,
-    key,
-  }: Record<"orgId" | "automationId" | "key", string>,
-  labels: string[],
-  waitMs = 5_000,
-): Promise<string> {
-  const url = `https://api.devin.ai/v3/organizations/${orgId}/automations/${automationId}`;
-  const headers = { Authorization: `Bearer ${key}` };
-  const { triggers } = await retryServerErrors(
-    () => requestJson<{ triggers: Trigger[] }>("Devin", url, { headers }),
-    waitMs,
-  );
-  // Only the triggers are sent, so the automation keeps its script and secrets.
-  const body = { triggers: withLabels(triggers, labels) };
-  await retryServerErrors(
-    () => requestJson("Devin", url, { method: "PATCH", headers, body }),
-    waitMs,
-  );
-  return "Devin: updated the skill labels";
-}
+import { requestJson } from "./http";
+import { allLabels, LABEL_LIST, skillsIn } from "./labels";
 
 export async function syncLinear(
   key: string,
@@ -168,7 +83,6 @@ if (import.meta.main) {
     "../../../.claude-plugin/plugin.json",
   );
   const labels = allLabels(skillsIn(await Bun.file(plugin).json()));
-  // Devin goes last, so adding labels to the Jira list does not wake the router for new ones.
   const syncs = [
     () => syncLinear(env("LINEAR_API_KEY"), labels),
     () =>
@@ -178,15 +92,6 @@ if (import.meta.main) {
           email: env("JIRA_EMAIL"),
           token: env("JIRA_TOKEN"),
           issue: env("JIRA_LABEL_ISSUE"),
-        },
-        labels,
-      ),
-    () =>
-      syncDevin(
-        {
-          orgId: env("DEVIN_ORG_ID"),
-          automationId: env("DEVIN_AUTOMATION_ID"),
-          key: env("DEVIN_API_KEY"),
         },
         labels,
       ),

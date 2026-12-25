@@ -33,9 +33,6 @@ jobs:
         working-directory: packages/router
         run: bun run router.sync
         env:
-          DEVIN_API_KEY: ${{ secrets.DEVIN_API_KEY }}
-          DEVIN_ORG_ID: ${{ secrets.DEVIN_ORG_ID }}
-          DEVIN_AUTOMATION_ID: ${{ secrets.DEVIN_AUTOMATION_ID }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           JIRA_CLOUD_ID: ${{ secrets.JIRA_CLOUD_ID }}
           JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}

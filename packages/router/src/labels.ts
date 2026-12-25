@@ -44,7 +44,7 @@ export const LABEL_LIST = "router-label-list";
 export const skillsIn = (plugin: { skills: string[] }): string[] =>
   plugin.skills.map((folder) => folder.slice(folder.lastIndexOf("/") + 1));
 
-export const MODEL_AND_PROJECT_LABELS = [
+const MODEL_AND_PROJECT_LABELS = [
   ...Object.keys(MODELS),
   ...Object.keys(PROJECTS).flatMap((project) => [
     `r-${project}`,
