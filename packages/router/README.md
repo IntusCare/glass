@@ -137,6 +137,33 @@ The automation lives in the no-phi Devin organization and runs as the person who
 
 Only admins should be able to edit the automation. Repeat steps 3 and 4 when a skill, project or Jira project is added.
 
+## Replace the keys
+
+Only the Jira token has a fixed deadline. Replace any other key when a reason in this table applies.
+
+| Secret | Replace it | If it stops working |
+| --- | --- | --- |
+| `ROUTER_JIRA_TOKEN` | Every year, before it expires. Atlassian allows at most one year, and the current token expires on **December 24, 2027**. | Jira labels do nothing, and waiting skills on Jira issues do not start. |
+| `ROUTER_LINEAR_API_KEY` | Before its expiry date, if Linear shows one | Linear labels do nothing, and waiting skills on Linear issues do not start. |
+| `ROUTER_DEVIN_API_KEY` | No deadline: the current key never expires. If a new one is created with an expiry, replace it before then. | The router stops for both Jira and Linear. |
+| `ROUTER_STATE_SECRET` | **Only if it leaks.** Never replace it on a schedule. | Changing it breaks every issue that already has a session. Those issues need to be opened again as new ones. |
+
+`ROUTER_JIRA_EMAIL` is not a key. Change it only when the Jira token belongs to a different account.
+
+Also replace a key:
+
+- **Right away, if it may have leaked.** This includes appearing in a chat, a log or a screenshot. Start with the Devin key, because it can read and message sessions in the secure organization.
+- **Before its owner leaves.** The Jira and Linear keys belong to a person's account. The automation and its Personal secrets also belong to the person who created them, so someone else must set up both again.
+
+Atlassian also revokes tokens that go unused for 90 days, starting March 1, 2027. The router uses its token only when there is a Jira label to handle or a recent session from a Jira issue, so a long quiet period could end it early.
+
+To replace a key:
+
+1. Create the new key with the same access as the old one. For Devin, create a new service user with the `Devin Router` role.
+2. In the no-phi organization, open **Personal** secrets, edit the existing secret and enter the new value. Keep the name the same.
+3. Add a project label to a new test issue, and check that the router comments with a link to the session.
+4. Revoke the old key. For Devin, delete the old service user. If the old key leaked, do this right after step 2 instead of waiting for the test.
+
 ## Background
 
 - [Glossary](./GLOSSARY.md)
