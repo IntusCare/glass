@@ -113,13 +113,13 @@ The router covers every Jira project that exists when it is set up, and the Intu
 
 ## Set it up
 
-You need to be an admin of the no-phi Devin organization, where the automation lives.
+The automation lives in the no-phi Devin organization and runs as the person who creates it. Creating the service user takes a Devin enterprise admin.
 
-1. Add these organization secrets in Devin:
+1. In the no-phi organization, add these as **Personal** secrets. Never use Organization secrets: every no-phi session could read them, including the key that can start secure sessions.
 
    | Secret | What it is |
    | --- | --- |
-   | `ROUTER_DEVIN_API_KEY` | A Devin service user key. The user needs to list members, create sessions as other users, and read and message sessions, in both organizations. |
+   | `ROUTER_DEVIN_API_KEY` | The key of an enterprise service user. Give it a custom role with only these permissions: View account membership, Access all organizations, Use account tools, View account sessions, Manage account sessions, Impersonate account sessions. |
    | `ROUTER_JIRA_EMAIL`, `ROUTER_JIRA_TOKEN` | A Jira account that can browse and edit issues in every project |
    | `ROUTER_LINEAR_API_KEY` | A Linear key that can read and write issues |
    | `ROUTER_STATE_SECRET` | A long random string. Changing it breaks every issue that already has a session. |
@@ -128,8 +128,10 @@ You need to be an admin of the no-phi Devin organization, where the automation l
 3. Check out the default branch of each project's repository, then run `bun run router.build`. It writes the script and its triggers to `dist/`.
 4. Create **one** Devin automation, because its script runs are then handled one at a time:
    - Triggers: `dist/triggers.json`
-   - Script: `dist/router.mjs`, on Node, with a timeout of 300 seconds and the five secrets
-   - Network access: `api.devin.ai`, `api.linear.app` and your Jira site
+   - Script: `dist/router.mjs`, on Node, with a timeout of 300 seconds and the five secrets, attached as personal secrets
+   - Run as: the creator, because only they can read the secrets
+   - Concurrency: one run at a time
+   - Network access: `git-manager.devin.ai`, `api.devin.ai`, `api.linear.app` and your Jira site
    - Rate limit: none, because the check every 5 minutes counts towards it
    - Action: start a session with any prompt. The script always skips it.
 
