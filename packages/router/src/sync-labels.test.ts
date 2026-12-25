@@ -17,7 +17,8 @@ function replies(...answers: unknown[]) {
       url: String(url),
       body: init?.body ? JSON.parse(String(init.body)) : undefined,
     });
-    return Response.json(answers.shift() ?? {});
+    const answer = answers.shift() ?? {};
+    return answer instanceof Response ? answer : Response.json(answer);
   };
   globalThis.fetch = Object.assign(fake, { preconnect: realFetch.preconnect });
   return calls;
@@ -48,6 +49,30 @@ describe("Devin", () => {
     expect(calls[1]?.body).toEqual({
       triggers: automationTriggers(local, ["r-chomp", "r-eng-new"]),
     });
+  });
+
+  test("tries again after a server error", async () => {
+    const calls = replies(
+      { triggers: triggers(["r-eng-old"]) },
+      new Response("", { status: 500 }),
+    );
+    await syncDevin(target, ["r-eng-new"], 0);
+    expect(calls.map((call) => call.method)).toEqual(["GET", "PATCH", "PATCH"]);
+    expect(calls[2]?.body).toEqual(calls[1]?.body);
+  });
+
+  test("gives up after four server errors", async () => {
+    const calls = replies(
+      ...Array.from({ length: 5 }, () => new Response("", { status: 500 })),
+    );
+    await expect(syncDevin(target, [], 0)).rejects.toThrow("returned 500");
+    expect(calls).toHaveLength(4);
+  });
+
+  test("does not repeat a request Devin refuses", async () => {
+    const calls = replies(new Response("", { status: 403 }));
+    await expect(syncDevin(target, [], 0)).rejects.toThrow("returned 403");
+    expect(calls).toHaveLength(1);
   });
 
   test("changes nothing when the automation is not the router", async () => {

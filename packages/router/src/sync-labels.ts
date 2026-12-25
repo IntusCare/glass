@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { path } from "zx";
-import { requestJson } from "./http";
+import { HttpError, requestJson } from "./http";
 import {
   allLabels,
   LABEL_LIST,
@@ -48,6 +48,22 @@ export function withLabels(triggers: Trigger[], labels: string[]) {
   return next;
 }
 
+/** Devin sometimes answers 500 while it checks a long list of Jira projects, then accepts the same request. */
+async function retryServerErrors<T>(
+  send: () => Promise<T>,
+  waitMs: number,
+): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await send();
+    } catch (error) {
+      const retry = error instanceof HttpError && error.status >= 500;
+      if (!retry || attempt === 4) throw error;
+      await Bun.sleep(waitMs * attempt);
+    }
+  }
+}
+
 export async function syncDevin(
   {
     orgId,
@@ -55,20 +71,20 @@ export async function syncDevin(
     key,
   }: Record<"orgId" | "automationId" | "key", string>,
   labels: string[],
+  waitMs = 5_000,
 ): Promise<string> {
   const url = `https://api.devin.ai/v3/organizations/${orgId}/automations/${automationId}`;
   const headers = { Authorization: `Bearer ${key}` };
-  const { triggers } = await requestJson<{ triggers: Trigger[] }>(
-    "Devin",
-    url,
-    { headers },
+  const { triggers } = await retryServerErrors(
+    () => requestJson<{ triggers: Trigger[] }>("Devin", url, { headers }),
+    waitMs,
   );
   // Only the triggers are sent, so the automation keeps its script and secrets.
-  await requestJson("Devin", url, {
-    method: "PATCH",
-    headers,
-    body: { triggers: withLabels(triggers, labels) },
-  });
+  const body = { triggers: withLabels(triggers, labels) };
+  await retryServerErrors(
+    () => requestJson("Devin", url, { method: "PATCH", headers, body }),
+    waitMs,
+  );
   return "Devin: updated the skill labels";
 }
 
