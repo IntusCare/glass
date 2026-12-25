@@ -23,6 +23,16 @@ const ISSUE_TAG = /^devin-router:(jira|linear):([^:]+):(r-.+)$/;
 const issueTag = (tracker: Tracker, id: string, project: string) =>
   `${ROUTER_TAG}:${tracker.name}:${id}:${project}`;
 
+/** False when the label was added again since the router last handled it. */
+function isHandled(
+  state: IssueState,
+  label: string,
+  add: LabelAdd | undefined,
+): boolean {
+  const at = state.handled[label];
+  return at !== undefined && (!add || Date.parse(add.at) <= Date.parse(at));
+}
+
 type Added = RouterLabel & { add: LabelAdd | undefined };
 
 export class Router {
@@ -48,8 +58,7 @@ export class Router {
 
     const state = await this.store.read(tracker, id);
     const add = await tracker.findLabelAdd(id, label);
-    const handledAt = state.handled[label];
-    if (handledAt && (!add || Date.parse(add.at) <= Date.parse(handledAt))) {
+    if (isHandled(state, label, add)) {
       return "The label was already handled";
     }
 
@@ -66,13 +75,18 @@ export class Router {
 
     const batch: Added[] = [];
     for (const other of issue.labels) {
-      if (other !== label && state.handled[other]) continue;
       const parsed = parseLabel(other, this.config.skills);
       if (!parsed) continue;
-      batch.push({
-        ...parsed,
-        add: other === label ? add : await tracker.findLabelAdd(id, other),
-      });
+      if (other === label) {
+        batch.push({ ...parsed, add });
+        continue;
+      }
+      // Jira drops labels added while the project label is off the issue, so a skill may be back.
+      const mayBeBack = name === "jira" && parsed.kind === "skill";
+      if (state.handled[other] && !mayBeBack) continue;
+      const otherAdd = await tracker.findLabelAdd(id, other);
+      if (isHandled(state, other, otherAdd)) continue;
+      batch.push({ ...parsed, add: otherAdd });
     }
     batch.sort(
       (a, b) => Date.parse(a.add?.at ?? "") - Date.parse(b.add?.at ?? "") || 0,

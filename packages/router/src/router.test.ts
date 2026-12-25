@@ -440,6 +440,17 @@ describe("rejections", () => {
     expect(skillsSent()).toEqual(["@skills:eng-plan"]);
   });
 
+  test("a skill added back before its project runs again", async () => {
+    await label("r-chomp");
+    await label("r-eng-plan");
+    devin.report(1, "finished");
+    await router.checkSessions();
+    tracker.labels.clear();
+    tracker.add("r-eng-plan"); // Jira drops this event.
+    await label("r-chomp");
+    expect(skillsSent()).toEqual(["@skills:eng-plan", "@skills:eng-plan"]);
+  });
+
   test("a rejected project is not locked", async () => {
     use("secure");
     await label("r-chomp-secure", OUTSIDER);
