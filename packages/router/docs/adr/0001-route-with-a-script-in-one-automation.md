@@ -9,7 +9,8 @@ A Devin automation runs in one organization, uses one fixed model, and cannot me
 
 ## Consequences
 
-- The script needs a Devin credential that can start sessions in every organization it routes to, plus access to Jira and Linear. Only admins may edit the automation.
+- The script needs a Devin credential that can start sessions, plus access to Jira and Linear. Only admins may edit the automation.
+- One automation no longer serves every organization: see [ADR 0005](./0005-run-one-router-per-organization.md).
 - The label triggers match exact names, so the router never sees a label that is not on its list. It cannot reply to a misspelled label or suggest a correction.
 - The Jira label trigger requires a list of Jira projects. A new Jira project must be added to it by hand.
 - A script run lasts at most 5 minutes, so the script cannot wait for a skill to finish. Sessions tell it when to check instead, as described in [ADR 0004](./0004-let-sessions-tell-the-router-when-to-check.md).

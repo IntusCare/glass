@@ -62,6 +62,7 @@ class FakeTracker implements Tracker {
 }
 
 class FakeDevin implements Devin {
+  org: OrgName = "no-phi";
   members: Record<OrgName, string[]> = {
     "no-phi": [MEMBER, OUTSIDER],
     secure: [MEMBER],
@@ -71,13 +72,13 @@ class FakeDevin implements Devin {
   sent: { org: OrgName; id: string; message: string }[] = [];
   sessions: { org: OrgName; session: Session }[] = [];
 
-  async findUserId(org: OrgName, email: string) {
-    return this.members[org].includes(email) ? `user:${email}` : undefined;
+  async findUserId(email: string) {
+    return this.members[this.org].includes(email) ? `user:${email}` : undefined;
   }
-  async createSession(org: OrgName, session: NewSession) {
+  async createSession(session: NewSession) {
     if (this.unavailable.has(session.mode))
       throw new ModelUnavailableError(session.mode);
-    this.created.push({ ...session, org });
+    this.created.push({ ...session, org: this.org });
     const id = `devin-${this.created.length}`;
     const created = {
       id,
@@ -86,23 +87,25 @@ class FakeDevin implements Devin {
       tags: session.tags,
       stopped: false,
     };
-    this.sessions.push({ org, session: created });
+    this.sessions.push({ org: this.org, session: created });
     return created;
   }
-  async getSession(org: OrgName, id: string) {
+  async getSession(id: string) {
     const found = this.sessions.find(
-      (item) => item.org === org && item.session.id === id,
+      (item) => item.org === this.org && item.session.id === id,
     );
-    if (!found) throw new Error(`No session ${id} in ${org}`);
+    if (!found) throw new Error(`No session ${id} in ${this.org}`);
     return found.session;
   }
-  async listSessions(org: OrgName, tag: string) {
+  async listSessions(tag: string) {
     return this.sessions
-      .filter((item) => item.org === org && item.session.tags.includes(tag))
+      .filter(
+        (item) => item.org === this.org && item.session.tags.includes(tag),
+      )
       .map((item) => item.session);
   }
-  async sendMessage(org: OrgName, id: string, message: string) {
-    this.sent.push({ org, id, message });
+  async sendMessage(id: string, message: string) {
+    this.sent.push({ org: this.org, id, message });
   }
   report(run: number, status: "running" | "needs_answer" | "finished") {
     const last = this.sessions.at(-1);
@@ -114,19 +117,26 @@ let tracker: FakeTracker;
 let devin: FakeDevin;
 let router: Router;
 
-beforeEach(() => {
-  tracker = new FakeTracker();
-  devin = new FakeDevin();
+/** Hands the issue to one organization's router. */
+function use(org: OrgName) {
+  devin.org = org;
   router = new Router(
     {
       jiraSite: "https://jira.example",
-      orgs: { "no-phi": "org-a", secure: "org-b" },
+      org,
+      orgId: `org-${org}`,
       skills: ["eng-plan", "eng-implement", "eng-review"],
     },
     devin,
     new StateStore("test-secret"),
     { jira: tracker, linear: tracker },
   );
+}
+
+beforeEach(() => {
+  tracker = new FakeTracker();
+  devin = new FakeDevin();
+  use("no-phi");
 });
 
 async function label(name: string, email?: string) {
@@ -165,6 +175,7 @@ describe("starting a session", () => {
   });
 
   test("uses the secure organization for a secure label", async () => {
+    use("secure");
     await label("r-carehub-secure");
     expect(devin.created[0]).toMatchObject({
       org: "secure",
@@ -267,6 +278,7 @@ describe("running skills", () => {
 
 describe("what reaches the issue", () => {
   test("a secure session is told not to write, and only fixed messages are posted", async () => {
+    use("secure");
     await label("r-chomp-secure");
     await label("r-eng-plan");
     expect(devin.created[0]?.prompt).toContain("Never write to the issue");
@@ -322,6 +334,13 @@ describe("rejections", () => {
       },
       removed: ["r-glass"],
     },
+    "cannot-mix-secure-and-no-phi": {
+      run: async () => {
+        use("secure");
+        await label("r-chomp");
+      },
+      removed: ["r-chomp"],
+    },
     "two-models-or-two-projects-at-once": {
       run: () => labelsAtOnce("r-chomp", "r-glass", "r-eng-plan"),
       removed: ["r-chomp", "r-glass", "r-eng-plan"],
@@ -339,7 +358,10 @@ describe("rejections", () => {
       removed: ["r-eng-plan"],
     },
     "no-access-to-the-secure-organization": {
-      run: () => label("r-chomp-secure", OUTSIDER),
+      run: () => {
+        use("secure");
+        return label("r-chomp-secure", OUTSIDER);
+      },
       removed: ["r-chomp-secure"],
     },
     "no-matching-devin-account": {
@@ -348,6 +370,7 @@ describe("rejections", () => {
     },
     "cannot-tell-who-added-the-label": {
       run: async () => {
+        use("secure");
         tracker.labels.set("r-chomp-secure", { at: "2026-01-01T00:00:00Z" });
         await router.labelAdded("jira", ISSUE, "r-chomp-secure");
       },
@@ -370,9 +393,29 @@ describe("rejections", () => {
     });
   }
 
+  test("the no-phi router starts nothing on an issue with a secure label", async () => {
+    tracker.add("r-chomp-secure");
+    await label("r-chomp");
+    await label("r-eng-plan");
+    expect(devin.created).toEqual([]);
+    expect(lastComment()).toContain("#cannot-mix-secure-and-no-phi");
+    expect([...tracker.labels.keys()]).toEqual(["r-chomp-secure"]);
+  });
+
+  test("the secure router leaves an issue's no-phi project alone", async () => {
+    await label("r-chomp");
+    use("secure");
+    tracker.state = undefined; // Its state has a separate name.
+    await label("r-glass-secure");
+    expect(devin.created).toHaveLength(1);
+    expect([...tracker.labels.keys()]).toEqual(["r-chomp"]);
+  });
+
   test("a rejected project is not locked", async () => {
+    use("secure");
     await label("r-chomp-secure", OUTSIDER);
     expect(devin.created).toEqual([]);
+    use("no-phi");
     await label("r-chomp", OUTSIDER);
     expect(devin.created.map((item) => item.org)).toEqual(["no-phi"]);
   });
@@ -387,6 +430,7 @@ describe("rejections", () => {
   });
 
   test("a skill in a secure session needs access from the person adding it", async () => {
+    use("secure");
     await label("r-chomp-secure");
     await label("r-eng-plan", OUTSIDER);
     expect(devin.sent).toEqual([]);
@@ -396,6 +440,7 @@ describe("rejections", () => {
 
 describe("stored state", () => {
   test("refuses state edited outside the router", async () => {
+    use("secure");
     await label("r-chomp-secure");
     const stored = tracker.state as { body: string };
     const state = JSON.parse(Buffer.from(stored.body, "base64").toString());
@@ -412,6 +457,7 @@ describe("stored state", () => {
   });
 
   test("refuses state copied from another issue", async () => {
+    use("secure");
     await label("r-chomp-secure");
     await expect(
       router.labelAdded("jira", "ABC-2", "r-chomp-secure"),

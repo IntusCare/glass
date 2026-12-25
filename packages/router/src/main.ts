@@ -4,7 +4,7 @@ import { JiraTracker } from "./jira";
 import { LinearTracker } from "./linear";
 import { WEBHOOK_SECRET, WEBHOOK_URL } from "./messages";
 import { Router } from "./router";
-import { StateStore } from "./state";
+import { StateStore, stateName } from "./state";
 import type { Config } from "./types";
 
 /** Filled in by build.ts. */
@@ -27,9 +27,10 @@ function env(name: string): string {
   return value;
 }
 
+const state = stateName(ROUTER_CONFIG.org);
 const router = new Router(
   ROUTER_CONFIG,
-  new DevinClient(ROUTER_CONFIG.orgs, env("ROUTER_DEVIN_API_KEY"), {
+  new DevinClient(ROUTER_CONFIG.orgId, env("ROUTER_DEVIN_API_KEY"), {
     url: env(WEBHOOK_URL),
     secret: env(WEBHOOK_SECRET),
   }),
@@ -39,8 +40,9 @@ const router = new Router(
       ROUTER_CONFIG.jiraSite,
       env("ROUTER_JIRA_EMAIL"),
       env("ROUTER_JIRA_TOKEN"),
+      state,
     ),
-    linear: new LinearTracker(env("ROUTER_LINEAR_API_KEY")),
+    linear: new LinearTracker(env("ROUTER_LINEAR_API_KEY"), state),
   },
 );
 

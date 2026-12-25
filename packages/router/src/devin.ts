@@ -1,8 +1,6 @@
 import { HttpError, requestJson } from "./http";
-import type { OrgName } from "./labels";
 import { WEBHOOK_SECRET, WEBHOOK_URL } from "./messages";
 import {
-  type Config,
   type Devin,
   ModelUnavailableError,
   type NewSession,
@@ -10,7 +8,7 @@ import {
   type Webhook,
 } from "./types";
 
-const API = "https://api.devin.ai/v3";
+const API = "https://api.devin.ai";
 
 /** Sessions untouched for this long have nothing new to report. */
 const ACTIVE_DAYS = 30;
@@ -40,16 +38,16 @@ type Page<T> = {
 
 export class DevinClient implements Devin {
   constructor(
-    private readonly orgs: Config["orgs"],
+    private readonly orgId: string,
     private readonly apiKey: string,
     private readonly webhook: Webhook,
   ) {}
 
-  async findUserId(org: OrgName, email: string): Promise<string | undefined> {
+  async findUserId(email: string): Promise<string | undefined> {
     const query = `email=${encodeURIComponent(email)}`;
     // Users who belong to an organization through an identity provider group are listed separately.
     for (const list of ["users", "idp-users"]) {
-      const path = `/enterprise/organizations/${this.orgs[org]}/members/${list}?${query}`;
+      const path = `/v3beta1/organizations/${this.orgId}/members/${list}?${query}`;
       const page =
         await this.request<Page<{ user_id: string; email: string }>>(path);
       const user = page.items.find(
@@ -60,11 +58,11 @@ export class DevinClient implements Devin {
     return undefined;
   }
 
-  async createSession(org: OrgName, session: NewSession): Promise<Session> {
+  async createSession(session: NewSession): Promise<Session> {
     try {
       return toSession(
         await this.request<ApiSession>(
-          `/organizations/${this.orgs[org]}/sessions`,
+          `/v3/organizations/${this.orgId}/sessions`,
           {
             prompt: session.prompt,
             title: session.title,
@@ -93,13 +91,13 @@ export class DevinClient implements Devin {
     }
   }
 
-  async getSession(org: OrgName, id: string): Promise<Session> {
+  async getSession(id: string): Promise<Session> {
     return toSession(
-      await this.request(`/organizations/${this.orgs[org]}/sessions/${id}`),
+      await this.request(`/v3/organizations/${this.orgId}/sessions/${id}`),
     );
   }
 
-  async listSessions(org: OrgName, tag: string): Promise<Session[]> {
+  async listSessions(tag: string): Promise<Session[]> {
     const updatedAfter =
       Math.floor(Date.now() / 1000) - ACTIVE_DAYS * 24 * 60 * 60;
     const sessions: Session[] = [];
@@ -107,7 +105,7 @@ export class DevinClient implements Devin {
     while (true) {
       const query = `first=100&updated_after=${updatedAfter}&tags=${encodeURIComponent(tag)}${after}`;
       const page = await this.request<Page<ApiSession>>(
-        `/organizations/${this.orgs[org]}/sessions?${query}`,
+        `/v3/organizations/${this.orgId}/sessions?${query}`,
       );
       sessions.push(...page.items.map(toSession));
       if (!page.has_next_page || !page.end_cursor) return sessions;
@@ -115,10 +113,12 @@ export class DevinClient implements Devin {
     }
   }
 
-  async sendMessage(org: OrgName, id: string, message: string): Promise<void> {
+  async sendMessage(id: string, message: string): Promise<void> {
     await this.request(
-      `/organizations/${this.orgs[org]}/sessions/${id}/messages`,
-      { message },
+      `/v3/organizations/${this.orgId}/sessions/${id}/messages`,
+      {
+        message,
+      },
     );
   }
 

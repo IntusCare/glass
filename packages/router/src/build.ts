@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { fs, path } from "zx";
-import { allLabels, skillsIn } from "./labels";
+import { labelsFor, type OrgName, SECURE_LABELS, skillsIn } from "./labels";
 import type { Config } from "./types";
 
 /** Kept out of git: this repository is public. See router.config.example.json. */
@@ -8,8 +8,8 @@ type LocalConfig = {
   jiraSite: string;
   /** Chomp's crates/factory/config.yml, relative to this file. It lists the Jira projects. */
   factoryConfig: string;
-  linearTeamId: string;
-  orgs: Config["orgs"];
+  /** Each organization has its own router, and its own Linear team. */
+  orgs: Record<OrgName, { id: string; linearTeamId: string }>;
 };
 
 const GLASS = path.resolve(import.meta.dir, "../../..");
@@ -24,14 +24,18 @@ export async function jiraProjectIds(factoryConfig: string): Promise<string[]> {
 }
 
 export function automationTriggers(
+  org: OrgName,
   watched: { jiraProjectIds: string[]; linearTeamId: string },
   labels: string[],
 ) {
-  const filter = (field: string, value: string[]) => ({
+  const filter = (field: string, value: string[], operator = "in") => ({
     field,
-    operator: "in",
+    operator,
     value,
   });
+  // Keeps the text of secure issues out of the no-phi organization.
+  const notSecure = (field: string) =>
+    org === "secure" ? [] : [filter(field, SECURE_LABELS, "not_in")];
   const when = (...all: unknown[]) => ({ any: [{ all }] });
   return [
     {
@@ -39,15 +43,16 @@ export function automationTriggers(
       conditions: when(
         filter("addedLabel", labels),
         filter("data.project.id", watched.jiraProjectIds),
+        ...notSecure("data.labels"),
       ),
     },
     {
       event_type: "linear:label_added",
-      conditions: when(filter("addedLabel.name", labels), {
-        field: "data.teamId",
-        operator: "eq",
-        value: watched.linearTeamId,
-      }),
+      conditions: when(
+        filter("addedLabel.name", labels),
+        { field: "data.teamId", operator: "eq", value: watched.linearTeamId },
+        ...notSecure("data.labels.name"),
+      ),
     },
     { event_type: "webhook:incoming" },
   ];
@@ -58,31 +63,33 @@ export async function build(configFile: string, outDir: string, glass = GLASS) {
   const skills = skillsIn(
     await fs.readJson(path.join(glass, ".claude-plugin/plugin.json")),
   );
-  const labels = allLabels(skills);
   const projectIds = await jiraProjectIds(
     path.resolve(path.dirname(configFile), local.factoryConfig),
   );
-  const config: Config = { jiraSite: local.jiraSite, orgs: local.orgs, skills };
-
-  const result = await Bun.build({
-    entrypoints: [path.join(import.meta.dir, "main.ts")],
-    target: "node",
-    format: "esm",
-    define: { ROUTER_CONFIG: JSON.stringify(config) },
-  });
-  const [script] = result.outputs;
-  if (!result.success || !script)
-    throw new AggregateError(result.logs, "Build failed");
-  await fs.outputFile(path.join(outDir, "router.mjs"), await script.text());
-  await fs.outputJson(
-    path.join(outDir, "triggers.json"),
-    automationTriggers(
-      { jiraProjectIds: projectIds, linearTeamId: local.linearTeamId },
-      labels,
-    ),
-    { spaces: 2 },
-  );
-  return { labels };
+  for (const org of ["no-phi", "secure"] as const) {
+    const { id: orgId, linearTeamId } = local.orgs[org];
+    const config: Config = { jiraSite: local.jiraSite, org, orgId, skills };
+    const result = await Bun.build({
+      entrypoints: [path.join(import.meta.dir, "main.ts")],
+      target: "node",
+      format: "esm",
+      define: { ROUTER_CONFIG: JSON.stringify(config) },
+    });
+    const [script] = result.outputs;
+    if (!result.success || !script)
+      throw new AggregateError(result.logs, "Build failed");
+    const dir = path.join(outDir, org);
+    await fs.outputFile(path.join(dir, "router.mjs"), await script.text());
+    await fs.outputJson(
+      path.join(dir, "triggers.json"),
+      automationTriggers(
+        org,
+        { jiraProjectIds: projectIds, linearTeamId },
+        labelsFor(org, skills),
+      ),
+      { spaces: 2 },
+    );
+  }
 }
 
 if (import.meta.main) {
@@ -90,8 +97,6 @@ if (import.meta.main) {
   const configFile = path.resolve(
     process.argv[2] ?? path.join(root, "router.config.json"),
   );
-  const { labels } = await build(configFile, path.join(root, "dist"));
-  console.log(
-    `Built dist/router.mjs and dist/triggers.json with ${labels.length} labels`,
-  );
+  await build(configFile, path.join(root, "dist"));
+  console.log("Built dist/no-phi and dist/secure");
 }
