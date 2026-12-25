@@ -6,7 +6,7 @@ import {
   type RouterLabel,
 } from "./labels";
 import * as messages from "./messages";
-import type { StateStore } from "./state";
+import { type StateStore, stateName } from "./state";
 import {
   type Config,
   type Devin,
@@ -146,6 +146,10 @@ export class Router {
     const project = projects[0];
     if (project) {
       if (state.project) return rejectAll("project-already-set");
+      // Swapping a plain label for a secure one, or back, must not start a second session.
+      const other = this.config.org === "secure" ? "no-phi" : "secure";
+      if (await tracker.readState(issue.id, stateName(other)))
+        return rejectAll("project-already-set");
       if (!project.add?.email)
         return rejectAll("cannot-tell-who-added-the-label");
       const userId = await this.devin.findUserId(project.add.email);

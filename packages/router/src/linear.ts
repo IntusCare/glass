@@ -70,14 +70,14 @@ export class LinearTracker implements Tracker {
     };
   }
 
-  async readState(id: string): Promise<unknown> {
+  async readState(id: string, name = this.stateName): Promise<unknown> {
     const { attachmentsForURL } = await this.query<{
       attachmentsForURL: {
         nodes: { metadata: unknown; issue: { id: string } }[];
       };
     }>(
       "query($url: String!) { attachmentsForURL(url: $url) { nodes { metadata issue { id } } } }",
-      { url: stateUrl(this.stateName, id) },
+      { url: stateUrl(name, id) },
     );
     return attachmentsForURL.nodes.find((node) => node.issue.id === id)
       ?.metadata;

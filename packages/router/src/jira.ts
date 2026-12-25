@@ -66,10 +66,10 @@ export class JiraTracker implements Tracker {
     return { at: latest.created, ...(email ? { email } : {}) };
   }
 
-  async readState(id: string): Promise<unknown> {
+  async readState(id: string, name = this.stateName): Promise<unknown> {
     try {
       const property = await this.request<{ value: unknown }>(
-        `/issue/${id}/properties/${this.stateName}`,
+        `/issue/${id}/properties/${name}`,
       );
       return property.value;
     } catch (error) {

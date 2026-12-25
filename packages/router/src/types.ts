@@ -43,7 +43,8 @@ export interface Tracker {
   getIssue(ref: string): Promise<Issue>;
   /** The most recent time the label was added, and by whom. */
   findLabelAdd(id: string, label: string): Promise<LabelAdd | undefined>;
-  readState(id: string): Promise<unknown>;
+  /** Reads this router's state, or another router's when given its name. */
+  readState(id: string, name?: string): Promise<unknown>;
   writeState(id: string, state: unknown): Promise<void>;
   comment(id: string, text: Text[]): Promise<void>;
   removeLabel(id: string, label: string): Promise<void>;

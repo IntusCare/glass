@@ -23,6 +23,7 @@ class FakeTracker implements Tracker {
   labels = new Map<string, LabelAdd | undefined>();
   comments: string[] = [];
   state: unknown;
+  otherState: unknown;
   private clock = 0;
 
   add(label: string, email: string | undefined = MEMBER) {
@@ -41,8 +42,8 @@ class FakeTracker implements Tracker {
   async findLabelAdd(_id: string, label: string) {
     return this.labels.get(label);
   }
-  async readState() {
-    return this.state;
+  async readState(_id: string, name?: string) {
+    return name ? this.otherState : this.state;
   }
   async writeState(_id: string, state: unknown) {
     this.state = JSON.parse(JSON.stringify(state));
@@ -410,6 +411,24 @@ describe("rejections", () => {
     expect(devin.created).toHaveLength(1);
     expect([...tracker.labels.keys()]).toEqual(["r-chomp"]);
   });
+
+  test.each([
+    ["no-phi", "r-chomp-secure", "secure"],
+    ["secure", "r-chomp", "no-phi"],
+  ] as const)(
+    "an issue started in %s cannot switch to %s",
+    async (from, next, to) => {
+      use(from);
+      await label(from === "secure" ? "r-chomp-secure" : "r-chomp");
+      tracker.labels.clear();
+      tracker.otherState = tracker.state;
+      tracker.state = undefined;
+      use(to);
+      await label(next);
+      expect(devin.created).toHaveLength(1);
+      expect(lastComment()).toContain("#project-already-set");
+    },
+  );
 
   test("a rejected project is not locked", async () => {
     use("secure");
