@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { fs, os, path } from "zx";
-import { build } from "./build";
+import { build, jiraProjectIds } from "./build";
 
 let root: string;
 let server: ReturnType<typeof Bun.serve>;
@@ -15,9 +15,13 @@ beforeAll(async () => {
   await fs.outputJson(path.join(root, "glass/.claude-plugin/plugin.json"), {
     skills: ["./skillset/eng/eng-plan"],
   });
+  await fs.outputFile(
+    path.join(root, "chomp/config.yml"),
+    'jiraProjects:\n  - { key: ABC, id: "10000" }\n  - { key: DEF, id: 10001 }\n',
+  );
   await fs.outputJson(path.join(root, "config.json"), {
     jiraSite: server.url.origin,
-    jiraProjectIds: ["10000"],
+    factoryConfig: "chomp/config.yml",
     linearTeamId: "team",
     orgs: { "no-phi": "org-a", secure: "org-b" },
   });
@@ -39,8 +43,14 @@ test("the triggers listen for every Glass skill and project", async () => {
   const [labels, projects] = jira.conditions.any[0].all;
   expect(labels.value).toContain("r-eng-plan");
   expect(labels.value).toContain("r-chomp-secure");
-  expect(projects.value).toEqual(["10000"]);
+  expect(projects.value).toEqual(["10000", "10001"]);
   expect(triggers.at(-1)).toEqual({ event_type: "webhook:incoming" });
+});
+
+test("the build stops when the project list is empty", async () => {
+  const file = path.join(root, "empty.yml");
+  await fs.writeFile(file, "jiraProjects: []\n");
+  await expect(jiraProjectIds(file)).rejects.toThrow("lists no jiraProjects");
 });
 
 test("the built script runs in Node and always skips the automation's action", async () => {

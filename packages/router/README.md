@@ -107,7 +107,7 @@ The router could not find who added the label, so it could not check their acces
 
 ## Where it works
 
-The router covers every Jira project that exists when it is set up, and the Intus team in Linear. An admin must add any newer Jira project.
+The router covers the Jira projects listed in `crates/factory/config.yml` in the private `chomp` repository, and the Intus team in Linear. Labels do nothing in other Jira projects.
 
 ## Set it up
 
@@ -118,12 +118,12 @@ The automation lives in the no-phi Devin organization and runs as the person who
    | Secret | What it is |
    | --- | --- |
    | `ROUTER_DEVIN_API_KEY` | The key of an enterprise service user. Give it a custom role with only these permissions: View account membership, Access all organizations, Use account tools, View account sessions, Manage account sessions, Impersonate account sessions. |
-   | `ROUTER_JIRA_EMAIL`, `ROUTER_JIRA_TOKEN` | A Jira account that can browse and edit issues in every project |
+   | `ROUTER_JIRA_EMAIL`, `ROUTER_JIRA_TOKEN` | A Jira account that can browse and edit issues in every listed project |
    | `ROUTER_LINEAR_API_KEY` | A Linear key that can read and write issues |
    | `ROUTER_STATE_SECRET` | A long random string. Changing it breaks every issue that already has a session. |
    | `ROUTER_WEBHOOK_URL`, `ROUTER_WEBHOOK_SECRET` | The automation's webhook. Sessions call it to tell the router to check on them. Save any temporary value for now: step 5 replaces it. |
 
-2. Copy `router.config.example.json` to `router.config.json` and fill it in. Git ignores this file.
+2. Copy `router.config.example.json` to `router.config.json` and fill it in. Git ignores this file. `factoryConfig` is the path to the list of Jira projects in your `chomp` checkout, so update that checkout first.
 3. On the `main` branch of this repository, run `bun run router.build`. It writes the script and its triggers to `dist/`.
 4. Create **one** Devin automation, because its script runs are then handled one at a time:
    - Triggers: `dist/triggers.json`
@@ -136,7 +136,7 @@ The automation lives in the no-phi Devin organization and runs as the person who
 5. Copy the URL and secret of the automation's webhook into `ROUTER_WEBHOOK_URL` and `ROUTER_WEBHOOK_SECRET`. Devin shows the secret only once.
 6. If the secure organization limits network access, allow the webhook's host there, so its sessions can call it.
 
-Only admins should be able to edit the automation. When a project, model or Jira project is added, or the router's code changes, repeat step 3 and update the automation with the new files. Skills update themselves once the next section is set up.
+Only admins should be able to edit the automation. When a project or model is added, the list of Jira projects changes, or the router's code changes, repeat step 3 and update the automation with the new files. Skills update themselves once the next section is set up.
 
 ## Keep the label lists up to date
 

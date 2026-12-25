@@ -25,12 +25,7 @@ function replies(...answers: unknown[]) {
 
 describe("Devin", () => {
   const target = { orgId: "org-a", automationId: "auto-1", key: "k" };
-  const local = {
-    jiraSite: "https://jira.example",
-    jiraProjectIds: ["10000"],
-    linearTeamId: "team",
-    orgs: { "no-phi": "org-a", secure: "org-b" },
-  };
+  const local = { jiraProjectIds: ["10000"], linearTeamId: "team" };
   const triggers = (labels: string[]) =>
     automationTriggers(local, labels).map((trigger, index) => ({
       ...trigger,
