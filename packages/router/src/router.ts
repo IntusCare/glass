@@ -77,7 +77,7 @@ export class Router {
   }
 
   /** Checks on every issue with an unfinished skill run. */
-  async tick(): Promise<string> {
+  async checkSessions(): Promise<string> {
     const errors: unknown[] = [];
     let checked = 0;
     for (const org of Object.keys(this.config.orgs) as OrgName[]) {

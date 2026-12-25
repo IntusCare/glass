@@ -52,14 +52,7 @@ export function automationTriggers(local: LocalConfig, labels: string[]) {
         value: local.linearTeamId,
       }),
     },
-    {
-      event_type: "schedule:recurring",
-      conditions: when({
-        field: "rrule",
-        operator: "recurrence",
-        value: "FREQ=MINUTELY;INTERVAL=5",
-      }),
-    },
+    { event_type: "webhook:incoming" },
   ];
 }
 

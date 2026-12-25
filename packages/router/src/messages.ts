@@ -4,6 +4,10 @@ import type { Text } from "./types";
 const DOCS =
   "https://github.com/IntusCare/glass/blob/main/packages/router/README.md";
 
+/** Given to each session as environment variables, so they stay out of its messages. */
+export const WEBHOOK_URL = "ROUTER_WEBHOOK_URL";
+export const WEBHOOK_SECRET = "ROUTER_WEBHOOK_SECRET";
+
 const REJECTIONS = {
   "model-already-set": "This issue already has a model, and it is locked.",
   "model-added-after-the-project":
@@ -72,6 +76,7 @@ export function sessionPrompt(
     "Read the issue, then wait. Do not change any code until a message in this session asks you to run a skill.",
     output,
     "Each request has a run number. Keep your structured output up to date with that number: set status to running when you start or resume, needs_answer when you are waiting for a person, and finished when the skill is done.",
+    `Each time you change that status, tell the router by running this command exactly as written, after you update the structured output:\n\ncurl -fsS -X POST "$${WEBHOOK_URL}" -H "X-Webhook-Secret: $${WEBHOOK_SECRET}" -H "Content-Type: application/json" -d "{}"\n\nNever add anything to the request. The router then starts the next skill. If the command still fails after three tries, say so in this session.`,
   ].join("\n\n");
 }
 

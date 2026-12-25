@@ -1,11 +1,13 @@
 import { HttpError, requestJson } from "./http";
 import type { OrgName } from "./labels";
+import { WEBHOOK_SECRET, WEBHOOK_URL } from "./messages";
 import {
   type Config,
   type Devin,
   ModelUnavailableError,
   type NewSession,
   type Session,
+  type Webhook,
 } from "./types";
 
 const API = "https://api.devin.ai/v3";
@@ -40,6 +42,7 @@ export class DevinClient implements Devin {
   constructor(
     private readonly orgs: Config["orgs"],
     private readonly apiKey: string,
+    private readonly webhook: Webhook,
   ) {}
 
   async findUserId(org: OrgName, email: string): Promise<string | undefined> {
@@ -71,6 +74,10 @@ export class DevinClient implements Devin {
             create_as_user_id: session.userId,
             structured_output_schema: REPORT_SCHEMA,
             structured_output_required: false,
+            session_secrets: [
+              { key: WEBHOOK_URL, value: this.webhook.url },
+              { key: WEBHOOK_SECRET, value: this.webhook.secret },
+            ],
           },
         ),
       );

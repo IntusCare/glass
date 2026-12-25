@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { DevinClient } from "./devin";
 import { JiraTracker } from "./jira";
 import { LinearTracker } from "./linear";
+import { WEBHOOK_SECRET, WEBHOOK_URL } from "./messages";
 import { Router } from "./router";
 import { StateStore } from "./state";
 import type { Config } from "./types";
@@ -18,7 +19,7 @@ type Event =
       event_type: "linear:label_added";
       payload: { addedLabel: { name: string }; data: { id: string } };
     }
-  | { event_type: "schedule:recurring" };
+  | { event_type: "webhook:incoming" };
 
 function env(name: string): string {
   const value = process.env[name];
@@ -28,7 +29,10 @@ function env(name: string): string {
 
 const router = new Router(
   ROUTER_CONFIG,
-  new DevinClient(ROUTER_CONFIG.orgs, env("ROUTER_DEVIN_API_KEY")),
+  new DevinClient(ROUTER_CONFIG.orgs, env("ROUTER_DEVIN_API_KEY"), {
+    url: env(WEBHOOK_URL),
+    secret: env(WEBHOOK_SECRET),
+  }),
   new StateStore(env("ROUTER_STATE_SECRET")),
   {
     jira: new JiraTracker(
@@ -54,8 +58,9 @@ function handle(event: Event): Promise<string> {
         event.payload.data.id,
         event.payload.addedLabel.name,
       );
-    case "schedule:recurring":
-      return router.tick();
+    // The call only means "check now". Its body is ignored, because any session can send one.
+    case "webhook:incoming":
+      return router.checkSessions();
   }
 }
 

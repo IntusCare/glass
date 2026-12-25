@@ -34,12 +34,14 @@ afterAll(async () => {
 });
 
 test("the triggers listen for skills from Glass and from each project", async () => {
-  const [jira] = await fs.readJson(path.join(root, "dist/triggers.json"));
+  const triggers = await fs.readJson(path.join(root, "dist/triggers.json"));
+  const [jira] = triggers;
   const [labels, projects] = jira.conditions.any[0].all;
   expect(labels.value).toContain("r-eng-plan");
   expect(labels.value).toContain("r-chomp-only");
   expect(labels.value).toContain("r-chomp-secure");
   expect(projects.value).toEqual(["10000"]);
+  expect(triggers.at(-1)).toEqual({ event_type: "webhook:incoming" });
 });
 
 test("the built script runs in Node and always skips the automation's action", async () => {
@@ -59,6 +61,8 @@ test("the built script runs in Node and always skips the automation's action", a
       ROUTER_JIRA_EMAIL: "x",
       ROUTER_JIRA_TOKEN: "x",
       ROUTER_LINEAR_API_KEY: "x",
+      ROUTER_WEBHOOK_URL: "x",
+      ROUTER_WEBHOOK_SECRET: "x",
     },
     stderr: "pipe",
   });

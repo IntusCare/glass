@@ -181,7 +181,7 @@ describe("starting a session", () => {
     expect(devin.created.map((item) => item.mode)).toEqual(["ultra"]);
     expect(skillsSent()).toEqual(["@skills:eng-plan"]);
     devin.report(1, "finished");
-    await router.tick();
+    await router.checkSessions();
     expect(skillsSent()).toEqual(["@skills:eng-plan", "@skills:eng-implement"]);
   });
 
@@ -224,10 +224,10 @@ describe("running skills", () => {
     await label("r-eng-plan");
     await label("r-eng-implement");
     expect(skillsSent()).toEqual(["@skills:eng-plan"]);
-    await router.tick();
+    await router.checkSessions();
     expect(skillsSent()).toHaveLength(1);
     devin.report(1, "finished");
-    await router.tick();
+    await router.checkSessions();
     expect(skillsSent()).toEqual(["@skills:eng-plan", "@skills:eng-implement"]);
   });
 
@@ -237,8 +237,8 @@ describe("running skills", () => {
     await label("r-eng-implement");
     await label("r-chomp-only");
     devin.report(1, "finished");
-    await router.tick();
-    await router.tick();
+    await router.checkSessions();
+    await router.checkSessions();
     expect(skillsSent()).toHaveLength(2);
   });
 
@@ -246,7 +246,7 @@ describe("running skills", () => {
     await label("r-chomp");
     await label("r-eng-plan");
     devin.report(1, "finished");
-    await router.tick();
+    await router.checkSessions();
     tracker.labels.delete("r-eng-plan");
     await label("r-eng-plan");
     expect(skillsSent()).toEqual(["@skills:eng-plan", "@skills:eng-plan"]);
@@ -257,7 +257,7 @@ describe("running skills", () => {
     await label("r-eng-plan");
     const session = devin.sessions[0]?.session;
     if (session) session.stopped = true;
-    await router.tick();
+    await router.checkSessions();
     expect(lastComment()).toContain("stopped before eng-plan finished");
   });
 });
@@ -268,10 +268,10 @@ describe("what reaches the issue", () => {
     await label("r-eng-plan");
     expect(devin.created[0]?.prompt).toContain("Never write to the issue");
     devin.report(1, "needs_answer");
-    await router.tick();
-    await router.tick();
+    await router.checkSessions();
+    await router.checkSessions();
     devin.report(1, "finished");
-    await router.tick();
+    await router.checkSessions();
     const url = "https://devin.example/devin-1";
     expect(tracker.comments.slice(1)).toEqual([
       `Running eng-plan. Open the Devin session ${url}`,
@@ -285,9 +285,9 @@ describe("what reaches the issue", () => {
     await label("r-eng-plan");
     expect(devin.created[0]?.prompt).toContain("as a comment on the issue");
     devin.report(1, "needs_answer");
-    await router.tick();
+    await router.checkSessions();
     devin.report(1, "finished");
-    await router.tick();
+    await router.checkSessions();
     expect(tracker.comments).toHaveLength(2);
   });
 });
@@ -407,7 +407,7 @@ describe("stored state", () => {
       '"runs":[{"id":1,"skill":"x","status":"queued"}]',
     );
     expect(stored.body).toContain('"skill":"x"');
-    await expect(router.tick()).rejects.toThrow();
+    await expect(router.checkSessions()).rejects.toThrow();
     expect(devin.sent).toEqual([]);
   });
 
@@ -440,7 +440,7 @@ describe("stored state", () => {
         stopped: false,
       },
     });
-    await expect(router.tick()).rejects.toThrow("1 issue(s) failed");
+    await expect(router.checkSessions()).rejects.toThrow("1 issue(s) failed");
     expect(skillsSent()).toHaveLength(2);
   });
 });

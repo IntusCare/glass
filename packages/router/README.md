@@ -59,7 +59,9 @@ You can add a model, a project and skills in one edit. The router handles the mo
 | Questions | The question | "Needs your answer" and a link |
 | Results | The final result | "Finished" and a link |
 
-Updates from a session, and the start of the next skill in line, can take up to 5 minutes.
+The session tells the router each time a skill finishes or needs an answer. The router then posts the update and starts the next skill in line.
+
+If a session stops without telling the router, its update and its next skill wait until any session tells the router something, or until someone adds a router label to that issue.
 
 Answer questions in the Devin session, using the link in the comment. The router does not read replies on the issue.
 
@@ -123,17 +125,20 @@ The automation lives in the no-phi Devin organization and runs as the person who
    | `ROUTER_JIRA_EMAIL`, `ROUTER_JIRA_TOKEN` | A Jira account that can browse and edit issues in every project |
    | `ROUTER_LINEAR_API_KEY` | A Linear key that can read and write issues |
    | `ROUTER_STATE_SECRET` | A long random string. Changing it breaks every issue that already has a session. |
+   | `ROUTER_WEBHOOK_URL`, `ROUTER_WEBHOOK_SECRET` | The automation's webhook. Sessions call it to tell the router to check on them. Save any temporary value for now: step 5 replaces it. |
 
 2. Copy `router.config.example.json` to `router.config.json` and fill it in. Git ignores this file.
 3. Check out the default branch of each project's repository, then run `bun run router.build`. It writes the script and its triggers to `dist/`.
 4. Create **one** Devin automation, because its script runs are then handled one at a time:
    - Triggers: `dist/triggers.json`
-   - Script: `dist/router.mjs`, on Node, with a timeout of 300 seconds and the five secrets, attached as personal secrets
+   - Script: `dist/router.mjs`, on Node, with a timeout of 300 seconds and the seven secrets, attached as personal secrets
    - Run as: the creator, because only they can read the secrets
    - Concurrency: one run at a time
    - Network access: `git-manager.devin.ai`, `api.devin.ai`, `api.linear.app` and your Jira site
-   - Rate limit: none, because the check every 5 minutes counts towards it
+   - Rate limit: none, because calls from sessions count towards it
    - Action: start a session with any prompt. The script always skips it.
+5. Copy the URL and secret of the automation's webhook into `ROUTER_WEBHOOK_URL` and `ROUTER_WEBHOOK_SECRET`. Devin shows the secret only once.
+6. If the secure organization limits network access, allow the webhook's host there, so its sessions can call it.
 
 Only admins should be able to edit the automation. Repeat steps 3 and 4 when a skill, project or Jira project is added.
 
@@ -147,8 +152,9 @@ Only the Jira token has a fixed deadline. Replace any other key when a reason in
 | `ROUTER_LINEAR_API_KEY` | Before its expiry date, if Linear shows one | Linear labels do nothing, and waiting skills on Linear issues do not start. |
 | `ROUTER_DEVIN_API_KEY` | No deadline: the current key never expires. If a new one is created with an expiry, replace it before then. | The router stops for both Jira and Linear. |
 | `ROUTER_STATE_SECRET` | **Only if it leaks.** Never replace it on a schedule. | Changing it breaks every issue that already has a session. Those issues need to be opened again as new ones. |
+| `ROUTER_WEBHOOK_SECRET` | Only if someone misuses it. Every session the router starts can read it, but it can only make the router check its sessions. | Sessions that already started keep the old secret, so their updates and next skills wait as described in [What gets posted to the issue](#what-gets-posted-to-the-issue). |
 
-`ROUTER_JIRA_EMAIL` is not a key. Change it only when the Jira token belongs to a different account.
+`ROUTER_WEBHOOK_URL` is not a key, and changes only if the automation is created again. `ROUTER_JIRA_EMAIL` is not a key either. Change it only when the Jira token belongs to a different account.
 
 Also replace a key:
 
@@ -157,7 +163,7 @@ Also replace a key:
 
 Atlassian also revokes tokens that go unused for 90 days, starting March 1, 2027. The router uses its token only when there is a Jira label to handle or a recent session from a Jira issue, so a long quiet period could end it early.
 
-To replace a key:
+To replace the webhook secret, regenerate it in the automation's webhook trigger, which stops the old one, then save the new value as in step 2. To replace any other key:
 
 1. Create the new key with the same access as the old one. For Devin, create a new service user with the `Devin Router` role.
 2. In the no-phi organization, open **Personal** secrets, edit the existing secret and enter the new value. Keep the name the same.
@@ -170,3 +176,4 @@ To replace a key:
 - [Why the router is a script in one automation](./docs/adr/0001-route-with-a-script-in-one-automation.md)
 - [Why secure sessions do not post to issues](./docs/adr/0002-keep-secure-session-text-out-of-issues.md)
 - [Why the router keeps its state on the issue](./docs/adr/0003-keep-signed-state-on-the-issue.md)
+- [Why sessions tell the router when to check](./docs/adr/0004-let-sessions-tell-the-router-when-to-check.md)

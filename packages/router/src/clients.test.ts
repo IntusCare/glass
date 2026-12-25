@@ -41,7 +41,10 @@ const newSession = {
 };
 
 describe("Devin", () => {
-  const devin = new DevinClient({ "no-phi": "org-a", secure: "org-b" }, "key");
+  const devin = new DevinClient({ "no-phi": "org-a", secure: "org-b" }, "key", {
+    url: "https://hook.example",
+    secret: "hook-secret",
+  });
 
   test("finds a member who joined through an identity provider group", async () => {
     const calls = replies(
@@ -72,6 +75,19 @@ describe("Devin", () => {
       create_as_user_id: "user-1",
       devin_mode: "fast-ultra",
     });
+  });
+
+  test("gives the session the webhook as secrets, not in its prompt", async () => {
+    const calls = replies({
+      body: { session_id: "s", url: "u", tags: [], status: "new" },
+    });
+    await devin.createSession("secure", newSession);
+    const { session_secrets, ...rest } = Object(calls[0]?.body);
+    expect(session_secrets).toEqual([
+      { key: "ROUTER_WEBHOOK_URL", value: "https://hook.example" },
+      { key: "ROUTER_WEBHOOK_SECRET", value: "hook-secret" },
+    ]);
+    expect(JSON.stringify(rest)).not.toContain("hook-secret");
   });
 
   test("tells an unavailable model from other failures", async () => {

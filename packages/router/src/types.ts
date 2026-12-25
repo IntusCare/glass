@@ -8,6 +8,9 @@ export type Config = {
   skills: SkillCatalog;
 };
 
+/** The automation's webhook, which a session calls to make the router check on it. */
+export type Webhook = { url: string; secret: string };
+
 export type SkillRun = {
   id: number;
   skill: string;
