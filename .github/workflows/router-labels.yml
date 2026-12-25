@@ -18,8 +18,8 @@ concurrency: ${{ github.workflow }}
 
 jobs:
   sync:
-    # A release only changes the version in plugin.json.
-    if: "github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'chore: release v')"
+    # Releases run this too. Skipping one here would still cancel a sync waiting in the queue.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: devin-router
     steps:

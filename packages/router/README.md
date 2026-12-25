@@ -140,7 +140,7 @@ Only admins should be able to edit the automation. When a project, model or Jira
 
 ## Keep the label lists up to date
 
-When the picked skills change on `main`, the [Router labels](../../.github/workflows/router-labels.yml) GitHub Action updates each list:
+When the picked skills change on `main`, the [Router labels](../../.github/workflows/router-labels.yml) GitHub Action updates each list. It also runs after each release, which changes nothing if the lists are current.
 
 | List | What the Action does |
 | --- | --- |
