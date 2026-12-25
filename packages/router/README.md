@@ -48,7 +48,7 @@ Put `r-` before the skill's name: the skill `eng-implement` is `r-eng-implement`
 
 ## What you can change later
 
-A model or project is locked once its label succeeds. Removing the label afterwards does not undo it. To use a different one, open a new issue.
+A model or project is locked once its label succeeds. Removing the label afterwards does not undo it. In Jira, keep the project label on the issue: without it, new skill labels do nothing until you add it back. To use a different one, open a new issue.
 
 A rejected label is not locked, so you can try another.
 

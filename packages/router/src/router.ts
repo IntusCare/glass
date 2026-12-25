@@ -143,7 +143,13 @@ export class Router {
       if (state.project) return rejectAll("model-added-after-the-project");
     }
 
-    const project = projects[0];
+    let project = projects[0];
+    if (project?.add && project.label === state.project) {
+      // In Jira, the label must stay on the issue for its other labels to arrive.
+      state.handled[project.label] = project.add.at;
+      await this.store.write(tracker, issue.id, state);
+      project = undefined;
+    }
     if (project) {
       if (state.project) return rejectAll("project-already-set");
       // Swapping a plain label for a secure one, or back, must not start a second session.

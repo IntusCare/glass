@@ -430,6 +430,16 @@ describe("rejections", () => {
     },
   );
 
+  test("a locked project's label can be added back", async () => {
+    await label("r-chomp");
+    tracker.labels.delete("r-chomp");
+    await label("r-chomp");
+    await label("r-eng-plan");
+    expect(tracker.labels.has("r-chomp")).toBe(true);
+    expect(devin.created).toHaveLength(1);
+    expect(skillsSent()).toEqual(["@skills:eng-plan"]);
+  });
+
   test("a rejected project is not locked", async () => {
     use("secure");
     await label("r-chomp-secure", OUTSIDER);
