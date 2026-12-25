@@ -57,10 +57,7 @@ export class Router {
     const batch: Added[] = [];
     for (const other of issue.labels) {
       if (other !== label && state.handled[other]) continue;
-      // Devin only sends labels on its list, which can be newer than this script.
-      const skills =
-        other === label ? [label.slice("r-".length)] : this.config.skills;
-      const parsed = parseLabel(other, skills);
+      const parsed = parseLabel(other, this.config.skills);
       if (!parsed) continue;
       batch.push({
         ...parsed,

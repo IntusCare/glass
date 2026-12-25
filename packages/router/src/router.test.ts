@@ -222,12 +222,6 @@ test("ignores the issue that only lists the router's labels", async () => {
 });
 
 describe("running skills", () => {
-  test("runs a skill that was picked after the script was built", async () => {
-    await label("r-chomp");
-    await label("r-eng-new");
-    expect(skillsSent()).toEqual(["@skills:eng-new"]);
-  });
-
   test("runs one at a time, in the order added", async () => {
     await label("r-chomp");
     await label("r-eng-plan");
