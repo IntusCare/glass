@@ -1,8 +1,8 @@
 name: Release
 
 # Every push to main ships a new minor version of the plugin. The bump commit
-# is pushed with GITHUB_TOKEN, which does not trigger workflows, so this does
-# not loop; the `if` below guards against it anyway.
+# is pushed with the deploy key when there is one, because main can be protected
+# against GITHUB_TOKEN. That push triggers workflows, so the `if` below stops a loop.
 
 on:
   push:
@@ -16,6 +16,7 @@ jobs:
     name: Bump version
     if: "!startsWith(github.event.head_commit.message, 'chore: release v')"
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: write
     steps:
@@ -23,6 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

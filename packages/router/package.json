@@ -1,0 +1,20 @@
+{
+  "name": "@glass/router",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runs skills in Devin when labels are added to a Jira or Linear issue",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src",
+    "router.build": "bun src/build.ts",
+    "router.sync": "bun src/sync-labels.ts"
+  },
+  "dependencies": {
+    "zx": "8.8.5"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.2",
+    "@types/node": "22.20.4"
+  }
+}

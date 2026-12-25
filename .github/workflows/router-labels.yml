@@ -1,0 +1,40 @@
+name: Router labels
+
+# Updates the label lists in Devin, Linear and Jira when the picked skills change.
+# The `devin-router` environment holds the keys and must allow only `main`.
+# See packages/router/README.md.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .claude-plugin/plugin.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: ${{ github.workflow }}
+
+jobs:
+  sync:
+    # Releases run this too. Skipping one here would still cancel a sync waiting in the queue.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: devin-router
+    steps:
+      # Pinned to commits, because this job can read the keys.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Update the label lists
+        working-directory: packages/router
+        run: bun run router.sync
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          JIRA_CLOUD_ID: ${{ secrets.JIRA_CLOUD_ID }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_TOKEN: ${{ secrets.JIRA_TOKEN }}
+          JIRA_LABEL_ISSUE: ${{ secrets.JIRA_LABEL_ISSUE }}

@@ -1,0 +1,6 @@
+{
+  "jiraSite": "https://example.atlassian.net",
+  "factoryConfig": "../../../chomp/crates/factory/config.yml",
+  "linearTeamId": "00000000-0000-0000-0000-000000000000",
+  "orgs": { "no-phi": "org-example", "secure": "org-example-secure" }
+}
