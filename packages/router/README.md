@@ -122,7 +122,7 @@ The router covers the Jira projects listed in `crates/factory/config.yml` in the
 
 ## Set it up
 
-There are two automations, one in the no-phi Devin organization and one in the secure one. They run the same code, but share no keys, and each runs as the person who creates it. **Do steps 1, 5 and 6 once in each organization.** Creating the service users and the Jira rules takes a Devin enterprise admin.
+There are two automations, one in the no-phi Devin organization and one in the secure one. They run the same code with separate Devin keys, and each runs as the person who creates it. **Do steps 1, 5 and 6 once in each organization.** Creating the service users and the Jira rules takes a Devin enterprise admin.
 
 1. Add these as **Personal** secrets, with different values in each organization for the Devin, state and webhook secrets. Never use Organization secrets: every session in the organization could read them.
 
