@@ -114,7 +114,11 @@ No Devin account in the organization matches your email in Jira or Linear. Ask a
 
 ### Cannot tell who added the label
 
-The router could not find who added the label, so it could not check their access. Add the label again. If it keeps happening in Jira, your email may be hidden: make it visible to your organization in your Atlassian profile settings.
+The router could not find who added the label, so it could not check their access. Add the label again.
+
+**On a new Linear issue, wait about five minutes first.** Linear does not record who changed an issue right after it was created.
+
+If it keeps happening in Jira, your email may be hidden: make it visible to your organization in your Atlassian profile settings.
 
 ## Where it works
 
