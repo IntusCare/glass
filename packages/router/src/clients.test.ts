@@ -41,7 +41,7 @@ const newSession = {
 };
 
 describe("Devin", () => {
-  const devin = new DevinClient({ "no-phi": "org-a", secure: "org-b" }, "key", {
+  const devin = new DevinClient("org-b", "key", {
     url: "https://hook.example",
     secret: "hook-secret",
   });
@@ -51,7 +51,7 @@ describe("Devin", () => {
       { body: { items: [] } },
       { body: { items: [{ user_id: "user-1", email: "A@example.com" }] } },
     );
-    expect(await devin.findUserId("secure", "a@example.com")).toBe("user-1");
+    expect(await devin.findUserId("a@example.com")).toBe("user-1");
     expect(
       calls.every((call) => call.url.includes("/organizations/org-b/members/")),
     ).toBe(true);
@@ -62,14 +62,14 @@ describe("Devin", () => {
       body: { items: [{ user_id: "user-1", email: "aa@example.com" }] },
     };
     replies(page, page);
-    expect(await devin.findUserId("secure", "a@example.com")).toBeUndefined();
+    expect(await devin.findUserId("a@example.com")).toBeUndefined();
   });
 
   test("starts the session as the given user, in the given organization", async () => {
     const calls = replies({
       body: { session_id: "s", url: "u", tags: [], status: "new" },
     });
-    await devin.createSession("secure", newSession);
+    await devin.createSession(newSession);
     expect(calls[0]?.url).toEndWith("/organizations/org-b/sessions");
     expect(calls[0]?.body).toMatchObject({
       create_as_user_id: "user-1",
@@ -81,7 +81,7 @@ describe("Devin", () => {
     const calls = replies({
       body: { session_id: "s", url: "u", tags: [], status: "new" },
     });
-    await devin.createSession("secure", newSession);
+    await devin.createSession(newSession);
     const { session_secrets, ...rest } = Object(calls[0]?.body);
     expect(session_secrets).toEqual([
       { key: "ROUTER_WEBHOOK_URL", value: "https://hook.example" },
@@ -95,10 +95,10 @@ describe("Devin", () => {
       { status: 400, body: { detail: "devin_mode fast-ultra is not enabled" } },
       { status: 403, body: { detail: "Missing permission" } },
     );
-    await expect(
-      devin.createSession("no-phi", newSession),
-    ).rejects.toBeInstanceOf(ModelUnavailableError);
-    await expect(devin.createSession("no-phi", newSession)).rejects.toThrow(
+    await expect(devin.createSession(newSession)).rejects.toBeInstanceOf(
+      ModelUnavailableError,
+    );
+    await expect(devin.createSession(newSession)).rejects.toThrow(
       "Devin returned 403",
     );
   });
@@ -109,6 +109,7 @@ describe("Jira", () => {
     "https://jira.example",
     "bot@example.com",
     "token",
+    "devin-router",
   );
   const change = (
     created: string,
@@ -166,7 +167,7 @@ describe("Jira", () => {
 });
 
 describe("Linear", () => {
-  const linear = new LinearTracker("key");
+  const linear = new LinearTracker("key", "devin-router");
 
   test("reads state only from the issue's own attachment", async () => {
     replies({

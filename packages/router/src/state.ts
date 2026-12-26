@@ -1,7 +1,12 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import type { OrgName } from "./labels";
 import type { IssueState, Tracker } from "./types";
 
 type Signed = { body: string; signature: string };
+
+/** Each organization's router signs with its own secret, so they must not share stored state. */
+export const stateName = (org: OrgName): string =>
+  org === "secure" ? "devin-router-secure" : "devin-router";
 
 /**
  * Anyone who can edit an issue can edit the state stored on it, so it is signed.

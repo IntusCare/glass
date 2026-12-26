@@ -4,7 +4,9 @@ export type TrackerName = "jira" | "linear";
 
 export type Config = {
   jiraSite: string;
-  orgs: Record<OrgName, string>;
+  /** The one organization this router serves. Issues for the other never reach it. */
+  org: OrgName;
+  orgId: string;
   /** The Glass skills that had a label when the script was built. */
   skills: string[];
 };
@@ -22,7 +24,7 @@ export type SkillRun = {
 export type IssueState = {
   model?: ModelLabel;
   project?: string;
-  session?: { id: string; url: string; org: OrgName };
+  session?: { id: string; url: string };
   /** When each accepted label was added, so one label is never handled twice. */
   handled: Record<string, string>;
   /** Unfinished skill runs, oldest first. */
@@ -41,7 +43,8 @@ export interface Tracker {
   getIssue(ref: string): Promise<Issue>;
   /** The most recent time the label was added, and by whom. */
   findLabelAdd(id: string, label: string): Promise<LabelAdd | undefined>;
-  readState(id: string): Promise<unknown>;
+  /** Reads this router's state, or another router's when given its name. */
+  readState(id: string, name?: string): Promise<unknown>;
   writeState(id: string, state: unknown): Promise<void>;
   comment(id: string, text: Text[]): Promise<void>;
   removeLabel(id: string, label: string): Promise<void>;
@@ -69,9 +72,9 @@ export type NewSession = {
 export class ModelUnavailableError extends Error {}
 
 export interface Devin {
-  findUserId(org: OrgName, email: string): Promise<string | undefined>;
-  createSession(org: OrgName, session: NewSession): Promise<Session>;
-  getSession(org: OrgName, id: string): Promise<Session>;
-  listSessions(org: OrgName, tag: string): Promise<Session[]>;
-  sendMessage(org: OrgName, id: string, message: string): Promise<void>;
+  findUserId(email: string): Promise<string | undefined>;
+  createSession(session: NewSession): Promise<Session>;
+  getSession(id: string): Promise<Session>;
+  listSessions(tag: string): Promise<Session[]>;
+  sendMessage(id: string, message: string): Promise<void>;
 }

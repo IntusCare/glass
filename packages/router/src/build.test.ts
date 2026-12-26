@@ -22,8 +22,10 @@ beforeAll(async () => {
   await fs.outputJson(path.join(root, "config.json"), {
     jiraSite: server.url.origin,
     factoryConfig: "chomp/config.yml",
-    linearTeamId: "team",
-    orgs: { "no-phi": "org-a", secure: "org-b" },
+    orgs: {
+      "no-phi": { id: "org-a", linearTeamId: "team-a" },
+      secure: { id: "org-b", linearTeamId: "team-b" },
+    },
   });
   await build(
     path.join(root, "config.json"),
@@ -37,14 +39,36 @@ afterAll(async () => {
   await fs.remove(root);
 });
 
-test("the triggers listen for every Glass skill and project", async () => {
-  const triggers = await fs.readJson(path.join(root, "dist/triggers.json"));
-  const [jira] = triggers;
-  const [labels, projects] = jira.conditions.any[0].all;
-  expect(labels.value).toContain("r-eng-plan");
-  expect(labels.value).toContain("r-chomp-secure");
-  expect(projects.value).toEqual(["10000", "10001"]);
-  expect(triggers.at(-1)).toEqual({ event_type: "webhook:incoming" });
+const triggersFor = async (org: string) =>
+  (await fs.readJson(path.join(root, `dist/${org}/triggers.json`))).map(
+    (trigger: { conditions?: { any: { all: unknown[] }[] } }) =>
+      trigger.conditions?.any[0]?.all,
+  );
+const secure = ["r-chomp-secure", "r-carehub-secure", "r-glass-secure"];
+
+test("the no-phi triggers never match an issue with a secure label", async () => {
+  const [jira, linear, webhook] = await triggersFor("no-phi");
+  for (const [labels] of [jira, linear]) {
+    expect(labels.value).toContain("r-eng-plan");
+    expect(labels.value).toContain("r-chomp");
+    for (const label of secure) expect(labels.value).not.toContain(label);
+  }
+  const not = { operator: "not_in", value: secure };
+  expect(jira[1].value).toEqual(["10000", "10001"]);
+  expect(jira[2]).toEqual({ field: "data.labels", ...not });
+  expect(linear[1].value).toBe("team-a");
+  expect(linear[2]).toEqual({ field: "data.labels.name", ...not });
+  expect(webhook).toBeUndefined();
+});
+
+test("the secure triggers listen for every label, in the secure Linear team", async () => {
+  const [jira, linear] = await triggersFor("secure");
+  for (const [labels] of [jira, linear]) {
+    for (const label of ["r-eng-plan", "r-chomp", ...secure])
+      expect(labels.value).toContain(label);
+  }
+  expect(jira).toHaveLength(2);
+  expect(linear[1].value).toBe("team-b");
 });
 
 test("the build stops when the project list is empty", async () => {
@@ -53,32 +77,35 @@ test("the build stops when the project list is empty", async () => {
   await expect(jiraProjectIds(file)).rejects.toThrow("lists no jiraProjects");
 });
 
-test("the built script runs in Node and always skips the automation's action", async () => {
-  const eventFile = path.join(root, "event.json");
-  const outputFile = path.join(root, "output.json");
-  await fs.writeJson(eventFile, {
-    event_type: "jira:label_added",
-    payload: { addedLabel: "r-chomp", data: { key: "ABC-1" } },
-  });
-  const run = Bun.spawn(["node", path.join(root, "dist/router.mjs")], {
-    env: {
-      PATH: process.env.PATH,
-      EVENT_FILE: eventFile,
-      OUTPUT_FILE: outputFile,
-      ROUTER_DEVIN_API_KEY: "x",
-      ROUTER_STATE_SECRET: "x",
-      ROUTER_JIRA_EMAIL: "x",
-      ROUTER_JIRA_TOKEN: "x",
-      ROUTER_LINEAR_API_KEY: "x",
-      ROUTER_WEBHOOK_URL: "x",
-      ROUTER_WEBHOOK_SECRET: "x",
-    },
-    stderr: "pipe",
-  });
-  expect(await new Response(run.stderr).text()).toBe("");
-  expect(await run.exited).toBe(0);
-  expect(await fs.readJson(outputFile)).toEqual({
-    run: false,
-    reason: "The label is no longer on the issue",
-  });
-});
+test.each(["no-phi", "secure"])(
+  "the built %s script runs in Node and always skips the automation's action",
+  async (org) => {
+    const eventFile = path.join(root, "event.json");
+    const outputFile = path.join(root, "output.json");
+    await fs.writeJson(eventFile, {
+      event_type: "jira:label_added",
+      payload: { addedLabel: "r-chomp", data: { key: "ABC-1" } },
+    });
+    const run = Bun.spawn(["node", path.join(root, `dist/${org}/router.mjs`)], {
+      env: {
+        PATH: process.env.PATH,
+        EVENT_FILE: eventFile,
+        OUTPUT_FILE: outputFile,
+        ROUTER_DEVIN_API_KEY: "x",
+        ROUTER_STATE_SECRET: "x",
+        ROUTER_JIRA_EMAIL: "x",
+        ROUTER_JIRA_TOKEN: "x",
+        ROUTER_LINEAR_API_KEY: "x",
+        ROUTER_WEBHOOK_URL: "x",
+        ROUTER_WEBHOOK_SECRET: "x",
+      },
+      stderr: "pipe",
+    });
+    expect(await new Response(run.stderr).text()).toBe("");
+    expect(await run.exited).toBe(0);
+    expect(await fs.readJson(outputFile)).toEqual({
+      run: false,
+      reason: "The label is no longer on the issue",
+    });
+  },
+);

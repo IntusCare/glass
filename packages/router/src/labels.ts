@@ -52,7 +52,11 @@ const MODEL_AND_PROJECT_LABELS = [
   ]),
 ];
 
-/** Every label the automation must listen for. Throws when a skill's label is already taken. */
+export const SECURE_LABELS = Object.keys(PROJECTS).map(
+  (project) => `r-${project}-secure`,
+);
+
+/** Every router label. Throws when a skill's label is already taken. */
 export function allLabels(skills: string[]): string[] {
   const skillLabels = skills.map((skill) => `r-${skill}`);
   const taken = skillLabels.filter((label) =>
@@ -65,3 +69,13 @@ export function allLabels(skills: string[]): string[] {
   }
   return [...MODEL_AND_PROJECT_LABELS, ...skillLabels];
 }
+
+/**
+ * The labels one organization's automation listens for. Devin saves the text of each issue
+ * it sends to an automation, so the no-phi one must not listen for secure labels. The secure
+ * one listens for all of them, so that it can reject the plain ones.
+ */
+export const labelsFor = (org: OrgName, skills: string[]): string[] =>
+  allLabels(skills).filter(
+    (label) => org === "secure" || !SECURE_LABELS.includes(label),
+  );

@@ -13,6 +13,8 @@ const REJECTIONS = {
   "model-added-after-the-project":
     "The session has already started, so its model is fixed.",
   "project-already-set": "This issue already has a project, and it is locked.",
+  "cannot-mix-secure-and-no-phi":
+    "This label cannot be used with the labels already on the issue, or in this Linear team, because one is for secure work and the other is not.",
   "two-models-or-two-projects-at-once":
     "More than one model or more than one project was added at once, so nothing was started.",
   "model-not-available":

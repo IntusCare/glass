@@ -4,6 +4,11 @@ Runs skills against a project in Devin when labels are added to an issue in Jira
 
 ## Language
 
+### Routing
+
+**Router**:
+The automation that handles **Router labels** in one Devin organization. There is one for no-phi work and one for secure work.
+
 ### Labels
 
 **Router label**:

@@ -4,13 +4,16 @@ import type { Issue, LabelAdd, Text, Tracker } from "./types";
 type Label = { id: string; name: string };
 
 /** Linear updates the attachment with this URL instead of adding a second one. */
-const stateUrl = (id: string) =>
-  `https://github.com/IntusCare/glass/tree/main/packages/router#${id}`;
+const stateUrl = (stateName: string, id: string) =>
+  `https://github.com/IntusCare/glass/tree/main/packages/router${stateName === "devin-router" ? "" : `?state=${stateName}`}#${id}`;
 
 export class LinearTracker implements Tracker {
   readonly name = "linear";
 
-  constructor(private readonly apiKey: string) {}
+  constructor(
+    private readonly apiKey: string,
+    private readonly stateName: string,
+  ) {}
 
   async getIssue(id: string): Promise<Issue> {
     const { issue } = await this.query<{
@@ -67,14 +70,14 @@ export class LinearTracker implements Tracker {
     };
   }
 
-  async readState(id: string): Promise<unknown> {
+  async readState(id: string, name = this.stateName): Promise<unknown> {
     const { attachmentsForURL } = await this.query<{
       attachmentsForURL: {
         nodes: { metadata: unknown; issue: { id: string } }[];
       };
     }>(
       "query($url: String!) { attachmentsForURL(url: $url) { nodes { metadata issue { id } } } }",
-      { url: stateUrl(id) },
+      { url: stateUrl(name, id) },
     );
     return attachmentsForURL.nodes.find((node) => node.issue.id === id)
       ?.metadata;
@@ -87,7 +90,7 @@ export class LinearTracker implements Tracker {
         input: {
           issueId: id,
           title: "Devin router",
-          url: stateUrl(id),
+          url: stateUrl(this.stateName, id),
           metadata: state,
         },
       },

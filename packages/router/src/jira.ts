@@ -1,8 +1,6 @@
 import { HttpError, requestJson } from "./http";
 import type { Issue, LabelAdd, Text, Tracker } from "./types";
 
-const PROPERTY = "devin-router";
-
 type Change = {
   created: string;
   author?: { emailAddress?: string };
@@ -23,6 +21,7 @@ export class JiraTracker implements Tracker {
     private readonly site: string,
     private readonly email: string,
     private readonly token: string,
+    private readonly stateName: string,
   ) {}
 
   async getIssue(id: string): Promise<Issue> {
@@ -67,10 +66,10 @@ export class JiraTracker implements Tracker {
     return { at: latest.created, ...(email ? { email } : {}) };
   }
 
-  async readState(id: string): Promise<unknown> {
+  async readState(id: string, name = this.stateName): Promise<unknown> {
     try {
       const property = await this.request<{ value: unknown }>(
-        `/issue/${id}/properties/${PROPERTY}`,
+        `/issue/${id}/properties/${name}`,
       );
       return property.value;
     } catch (error) {
@@ -80,7 +79,11 @@ export class JiraTracker implements Tracker {
   }
 
   async writeState(id: string, state: unknown): Promise<void> {
-    await this.request(`/issue/${id}/properties/${PROPERTY}`, "PUT", state);
+    await this.request(
+      `/issue/${id}/properties/${this.stateName}`,
+      "PUT",
+      state,
+    );
   }
 
   async comment(id: string, text: Text[]): Promise<void> {
